@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FilePop</title>
+<title>Zenith</title>
 <meta name="description" content="Finderでファイルにマウスを合わせて ⌥Q。マウスのまわりに、よく使う道具がひらく Mac / Windows アプリ。">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect x='100' y='100' width='824' height='824' rx='185' fill='%23111'/%3E%3Cpath d='M295.9 551.3A230 230 0 0 1 728.1 551.3' fill='none' stroke='%23fff' stroke-width='92' stroke-linecap='round'/%3E%3Ccircle cx='512' cy='630' r='64' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%232C2C31'/%3E%3Cstop offset='1' stop-color='%230D0D10'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='60' y='60' width='904' height='904' rx='200' fill='url%28%23b%29'/%3E%3Cpath d='M251.2 580.1A270 270 0 0 1 772.8 580.1' fill='none' stroke='%23fff' stroke-width='60' stroke-linecap='round'/%3E%3Ccircle cx='512' cy='380' r='92' fill='%230A84FF'/%3E%3Ccircle cx='512' cy='380' r='56' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="FilePop">
-<meta property="og:title" content="FilePop">
+<meta property="og:site_name" content="Zenith">
+<meta property="og:title" content="Zenith">
 <meta property="og:description" content="ファイルにマウスを合わせてショートカット。マウスのまわりに、よく使う道具がひらく。Mac / Windows 用、無料。">
 <meta property="og:url" content="https://kukkiikunn.github.io/filepop/">
 <meta property="og:image" content="https://kukkiikunn.github.io/filepop/icon.png">
@@ -21,7 +21,7 @@
 <style>
 /* VOICE   occasion: an Apple keynote product page, at night
    IDEA    the black keynote stage: one object lit, and the scroll scrubs the story like a film
-   PICTURE the white arch-and-dot mark in 3D swallowing files, then the real palette opening in a Finder window
+   PICTURE the Zenith mark (white arch with a glowing orb at its top) in 3D swallowing files, then the real palette opening in a Finder window
    COLOUR  black ground, #f5f5f7 ink, #86868b grey, the app's tool colours and its rainbow glow as the only accents
    TYPE    SF Pro / Hiragino first (Apple's own), Inter + Noto Sans JP as fallbacks
    LAYOUT  full-screen sticky chapters on a laptop; on a phone the stage sits above the captions */
@@ -81,12 +81,21 @@ nav .btn{min-height:32px;padding:0 15px;font-size:14px}
 kbd{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;padding:0 .35em;border-radius:.28em;background:linear-gradient(#3a3a3e,#232326);border:1px solid #4a4a4f;box-shadow:0 .12em 0 #0d0d0f;font:inherit;font-weight:700;line-height:1.35;color:#fff}
 
 /* how (scrubbed demo) */
-.how{height:560vh;position:relative}
-.how .stick{display:flex;align-items:center}
+.how{position:relative}
+.how .stick{position:relative;height:auto;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:visible}
 .howgrid{width:100%;max-width:1240px;margin:0 auto;padding:60px max(22px,4vw) 20px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2fr);gap:clamp(24px,4vw,56px);align-items:center}
 .howhead{grid-column:1/-1}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:22px;counter-reset:s}
-.steps li{color:var(--dim);transition:color .4s}
+.steps li{color:var(--dim);transition:color .4s;cursor:pointer;position:relative;padding-left:18px;outline:none}
+.steps li:hover b{color:var(--mute)}
+.steps li:focus-visible b{text-decoration:underline;text-underline-offset:4px}
+.steps li i{position:absolute;left:0;top:4px;bottom:4px;width:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+.steps li i em{position:absolute;left:0;top:0;width:100%;height:0;background:var(--ink);border-radius:2px}
+.steps li:not(.on) i em{height:0!important}
+.pp{position:absolute;right:14px;bottom:14px;z-index:6;width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#fff;background:rgba(60,60,66,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:background .2s,transform .2s}
+.pp:hover{background:rgba(90,90,96,.85)}
+.pp:active{transform:scale(.94)}
+.pp svg{width:16px;height:16px}
 .steps li b{display:block;font-size:clamp(21px,2.2vw,28px);line-height:1.2;letter-spacing:-.01em;transition:color .4s}
 .steps li span{display:block;font-size:16px;margin-top:4px;line-height:1.55}
 .steps li.on{color:var(--mute)}
@@ -127,7 +136,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:1.7e
 .keys b small{display:block;font-size:10px;color:#a1a1a6;margin-top:4px;font-weight:500}
 .keys.down b{transform:translateY(4px);box-shadow:0 1px 0 #111114,0 0 26px rgba(255,255,255,.18)}
 .cur{position:absolute;left:0;top:0;width:24px;height:34px;z-index:5;will-change:transform;backface-visibility:hidden}
-@media(max-width:900px){.how{height:500vh}.howgrid{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:68px}.stage{order:2}.steps{order:3;gap:12px}.steps li span{font-size:14px}.steps li:not(.on){display:none}}
+@media(max-width:900px){.howgrid{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:68px}.stage{order:2}.steps{order:3;gap:12px}.steps li span{font-size:14px}.steps li:not(.on){display:none}}
 
 /* why */
 .why{height:240vh;position:relative}
@@ -275,15 +284,16 @@ footer svg{width:20px;height:20px}
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
-<symbol id="mark" viewBox="0 0 1024 1024"><path d="M295.9 551.3A230 230 0 0 1 728.1 551.3" fill="none" stroke="currentColor" stroke-width="92" stroke-linecap="round"/><circle cx="512" cy="630" r="64" fill="currentColor"/></symbol>
+<symbol id="mark" viewBox="0 0 1024 1024"><path d="M172 804.8A352 352 0 0 1 852 804.8" fill="none" stroke="currentColor" stroke-width="96" stroke-linecap="round"/><path d="M512 144L558.4 257.6L672 304L558.4 350.4L512 464L465.6 350.4L352 304L465.6 257.6Z" fill="currentColor"/></symbol>
 <linearGradient id="ibg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2e32"/><stop offset="1" stop-color="#08080a"/></linearGradient>
 <linearGradient id="iedge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
-<symbol id="appicon" viewBox="0 0 1024 1024"><rect x="100" y="100" width="824" height="824" rx="185" fill="url(#ibg)"/><rect x="102" y="102" width="820" height="820" rx="183" fill="none" stroke="url(#iedge)" stroke-width="4"/><path d="M295.9 551.3A230 230 0 0 1 728.1 551.3" fill="none" stroke="#fff" stroke-width="92" stroke-linecap="round"/><circle cx="512" cy="630" r="64" fill="#fff"/></symbol>
+<radialGradient id="iglow"><stop offset="0" stop-color="#0A84FF" stop-opacity=".55"/><stop offset="1" stop-color="#0A84FF" stop-opacity="0"/></radialGradient>
+<symbol id="appicon" viewBox="0 0 1024 1024"><rect x="100" y="100" width="824" height="824" rx="185" fill="url(#ibg)"/><rect x="102" y="102" width="820" height="820" rx="183" fill="none" stroke="url(#iedge)" stroke-width="4"/><path d="M178.8 560.7A345 345 0 0 1 845.2 560.7" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="14" stroke-linecap="round"/><circle cx="512" cy="380" r="190" fill="url(#iglow)"/><path d="M251.2 580.1A270 270 0 0 1 772.8 580.1" fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round"/><circle cx="512" cy="380" r="64" fill="#0A84FF"/><circle cx="512" cy="380" r="64" fill="none" stroke="#64D2FF" stroke-opacity=".55" stroke-width="6"/><circle cx="512" cy="380" r="38" fill="#fff"/><circle cx="512" cy="650" r="26" fill="#fff" fill-opacity=".6"/></symbol>
 </defs>
 </svg>
 
 <nav aria-label="メイン">
-  <a class="logo" href="#top"><svg aria-hidden="true"><use href="#appicon"/></svg>FilePop<span class="beta">ベータ版</span></a>
+  <a class="logo" href="#top"><svg aria-hidden="true"><use href="#appicon"/></svg>Zenith<span class="beta">ベータ版</span></a>
   <div class="links"><a href="#how">使い方</a><a href="#tools">ツール</a><a href="#try">さわってみる</a><a href="#start">はじめかた</a></div>
   <button type="button" class="btn" data-pick aria-haspopup="dialog">ダウンロード</button>
 </nav>
@@ -294,7 +304,7 @@ footer svg{width:20px;height:20px}
     <canvas id="gl" aria-hidden="true"></canvas>
     <svg class="fallback" viewBox="0 0 1024 1024" aria-hidden="true" style="color:#fff"><use href="#mark"/></svg>
     <div class="t1">
-      <h1>FilePop</h1>
+      <h1>Zenith</h1>
       <span class="beta bh">ベータ版</span>
       <p>マウスの先に、道具がひらく。</p>
       <div class="row"><button type="button" class="btn" data-pick aria-haspopup="dialog">無料でダウンロード</button><a class="btn ghost" href="#how">動きを見る ›</a></div>
@@ -312,12 +322,13 @@ footer svg{width:20px;height:20px}
     <div class="howgrid">
       <h2 class="howhead">使い方は、これだけ。</h2>
       <ol class="steps" id="steps">
-        <li class="on"><b>合わせる</b><span>Finderで、使いたいファイルにマウスを合わせる。</span></li>
-        <li><b>押す</b><span><kbd>⌥</kbd> <kbd>Q</kbd> で、ファイルが光ってパレットがひらく。</span></li>
-        <li><b>えらぶ</b><span>ツールをクリック。数字キー 1〜8 でもえらべる。</span></li>
-        <li><b>できあがり</b><span>同じ場所に、もうできてる。右クリックで探しまわらなくていい。</span></li>
+        <li class="on" tabindex="0" role="button"><i><em></em></i><b>合わせる</b><span>Finderで、使いたいファイルにマウスを合わせる。</span></li>
+        <li tabindex="0" role="button"><i><em></em></i><b>押す</b><span><kbd>⌥</kbd> <kbd>Q</kbd> で、ファイルが光ってパレットがひらく。</span></li>
+        <li tabindex="0" role="button"><i><em></em></i><b>えらぶ</b><span>ツールをクリック。数字キー 1〜8 でもえらべる。</span></li>
+        <li tabindex="0" role="button"><i><em></em></i><b>できあがり</b><span>同じ場所に、もうできてる。右クリックで探しまわらなくていい。</span></li>
       </ol>
-      <div class="stage">
+      <div class="stage" style="position:relative">
+        <button type="button" class="pp" id="pp" aria-label="一時停止"></button>
         <div class="mac" id="mac" role="img" aria-label="Finderのフォルダ「旅行の写真」にパレットを出して、ZIPにするまでのデモ">
           <div class="scr" id="scr">
             <div class="win">
@@ -362,7 +373,7 @@ footer svg{width:20px;height:20px}
       <p class="hint">ファイルの上で <kbd>⌥</kbd><kbd>Q</kbd> でもひらく ・ <kbd>1</kbd>〜<kbd>8</kbd> でえらぶ ・ <kbd>esc</kbd> で閉じる</p>
       <button type="button" class="reset" id="reset">最初に戻す</button>
     </div>
-    <div id="pg" tabindex="0" aria-label="FilePop をためせるデスクトップ">
+    <div id="pg" tabindex="0" aria-label="Zenith をためせるデスクトップ">
       <div id="desk"></div>
       <div class="toast" id="ptoast" role="status" aria-live="polite"></div>
     </div>
@@ -423,14 +434,14 @@ footer svg{width:20px;height:20px}
           <rect x="20" y="20" width="260" height="140" rx="12" fill="#1c1c1f" stroke="rgba(255,255,255,.1)"/>
           <circle cx="38" cy="36" r="5" fill="#ff5f57"/><circle cx="54" cy="36" r="5" fill="#febc2e"/><circle cx="70" cy="36" r="5" fill="#28c840"/>
           <use href="#appicon" x="46" y="58" width="72" height="72"/>
-          <text x="82" y="146" fill="#e5e5ea" font-size="11" text-anchor="middle" font-family="-apple-system,sans-serif">FilePop</text>
+          <text x="82" y="146" fill="#e5e5ea" font-size="11" text-anchor="middle" font-family="-apple-system,sans-serif">Zenith</text>
           <path d="M132 94h40" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"/><path d="m170 86 10 8-10 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M196 72a5 5 0 0 1 5-5h16l6 6h28a5 5 0 0 1 5 5v40a5 5 0 0 1-5 5h-50a5 5 0 0 1-5-5z" fill="#1e88f7"/><path d="M196 80a5 5 0 0 1 5-5h50a5 5 0 0 1 5 5v38a5 5 0 0 1-5 5h-50a5 5 0 0 1-5-5z" fill="#4fb2ff"/>
           <path d="M218 106l8-18 8 18M221 100h10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
           <text x="226" y="146" fill="#e5e5ea" font-size="11" text-anchor="middle" font-family="-apple-system,sans-serif">Applications</text>
         </svg></div>
         <h3>入れる</h3>
-        <p>DMG をひらいて、FilePop を Applications フォルダにドラッグ。ひらくとメニューバーに出てきます。</p>
+        <p>DMG をひらいて、Zenith を Applications フォルダにドラッグ。ひらくとメニューバーに出てきます。</p>
       </div>
       <div class="st rv">
         <div class="pic"><svg viewBox="0 0 300 180" width="100%" height="100%" aria-hidden="true">
@@ -438,11 +449,11 @@ footer svg{width:20px;height:20px}
           <text x="42" y="54" fill="#e5e5ea" font-size="13" font-weight="700" font-family="-apple-system,sans-serif">アクセシビリティ</text>
           <rect x="40" y="70" width="220" height="64" rx="10" fill="#2a2a2e"/>
           <use href="#appicon" x="48" y="80" width="44" height="44"/>
-          <text x="98" y="107" fill="#fff" font-size="14" font-family="-apple-system,sans-serif">FilePop</text>
+          <text x="98" y="107" fill="#fff" font-size="14" font-family="-apple-system,sans-serif">Zenith</text>
           <rect x="206" y="90" width="42" height="24" rx="12" fill="#30d158"/><circle cx="236" cy="102" r="10" fill="#fff"/>
         </svg></div>
         <h3>許可する</h3>
-        <p>設定の「アクセシビリティ」で FilePop をオンに。マウスの下のファイルを見つけるのに使います。</p>
+        <p>設定の「アクセシビリティ」で Zenith をオンに。マウスの下のファイルを見つけるのに使います。</p>
       </div>
       <div class="st rv">
         <div class="pic"><div class="kcaps"><kbd style="width:72px;height:64px;font-size:24px">⌥</kbd><kbd style="width:72px;height:64px;font-size:24px">Q</kbd></div></div>
@@ -452,7 +463,7 @@ footer svg{width:20px;height:20px}
     </div>
     <div class="code rv">
       <p><b>「壊れている」「開けない」と出たら</b><br>署名していないアプリなので、はじめての時に出ることがあります。ターミナルでこれを1回だけ。</p>
-      <pre id="cmd">xattr -cr /Applications/FilePop.app</pre>
+      <pre id="cmd">xattr -cr /Applications/Zenith.app</pre>
       <button type="button" class="copy" id="copyBtn">コピー</button>
     </div>
     <div class="code rv">
@@ -463,12 +474,12 @@ footer svg{width:20px;height:20px}
 
 <section class="dl" id="download">
   <div class="wrap">
-    <div class="big" id="big"><svg viewBox="0 0 1024 1024" role="img" aria-label="FilePop のアイコン"><use href="#appicon"/></svg></div>
-    <h2><span class="nb">FilePop を、</span><span class="nb" id="dlWhere">あなたの Mac に。</span></h2>
+    <div class="big" id="big"><svg viewBox="0 0 1024 1024" role="img" aria-label="Zenith のアイコン"><use href="#appicon"/></svg></div>
+    <h2><span class="nb">Zenith を、</span><span class="nb" id="dlWhere">あなたの Mac に。</span></h2>
     <p class="lead" style="text-align:center" id="dlLead">ダウンロードして、ドラッグして、<span class="nb"><kbd>⌥</kbd> <kbd>Q</kbd>。それだけ。</span></p>
     <div class="dlrow">
-      <a class="dlcard" id="dlMac" href="https://github.com/kukkiiKUNN/filepop/releases/latest/download/FilePop.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.8"/><path d="M2 19h20l-1.5-4h-17z"/></svg><b>Mac 用</b><span>FilePop.dmg ・ macOS 13 以降</span></a>
-      <a class="dlcard" id="dlWin" href="https://github.com/kukkiiKUNN/filepop/releases/latest/download/FilePop-Setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="13" rx="1.8"/><path d="M9 20.5h6M12 16.5v4"/></svg><b>Windows 用</b><span>FilePop-Setup.exe ・ Windows 10 / 11</span></a>
+      <a class="dlcard" id="dlMac" href="https://github.com/kukkiiKUNN/filepop/releases/latest/download/Zenith.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.8"/><path d="M2 19h20l-1.5-4h-17z"/></svg><b>Mac 用</b><span>Zenith.dmg ・ macOS 13 以降</span></a>
+      <a class="dlcard" id="dlWin" href="https://github.com/kukkiiKUNN/filepop/releases/latest/download/Zenith-Setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="13" rx="1.8"/><path d="M9 20.5h6M12 16.5v4"/></svg><b>Windows 用</b><span>Zenith-Setup.exe ・ Windows 10 / 11</span></a>
     </div>
     <p class="fine">いまはベータ版です（バージョンが 0. の間） ・ どちらも無料 ・ 押すといつも最新版がダウンロードされます ・ <a href="https://github.com/kukkiiKUNN/filepop/releases">新しいところ ›</a></p>
   </div>
@@ -487,11 +498,11 @@ footer svg{width:20px;height:20px}
 
 <footer>
   <div class="wrap">
-    <span class="logo"><svg aria-hidden="true"><use href="#appicon"/></svg>FilePop</span>
+    <span class="logo"><svg aria-hidden="true"><use href="#appicon"/></svg>Zenith</span>
     <a href="https://github.com/kukkiiKUNN/filepop/releases">リリース</a>
     <a href="https://github.com/kukkiiKUNN/filepop/issues">感想・バグ報告</a>
     <span>© 2026 kukkiiKUNN</span>
-    <span style="flex-basis:100%">Mac、Finder、AirDrop は Apple Inc. の、Windows は Microsoft Corporation の商標です。FilePop はどちらの会社とも関係のない個人のアプリです。</span>
+    <span style="flex-basis:100%">Mac、Finder、AirDrop は Apple Inc. の、Windows は Microsoft Corporation の商標です。Zenith はどちらの会社とも関係のない個人のアプリです。</span>
   </div>
 </footer>
 
@@ -618,18 +629,31 @@ function startGL() {
   const pink = new THREE.PointLight(0xff375f, 2.2, 14); pink.position.set(-4, -2.5, 3); scene.add(pink);
   const blue = new THREE.PointLight(0x64d2ff, 2, 14); blue.position.set(4.5, 1, 3); scene.add(blue);
 
-  // ロゴ（アーチと点）
+  // ロゴ（アーチと、そのてっぺんで光る玉と、まん中の点）
   const white = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .2, metalness: 0, clearcoat: 1, clearcoatRoughness: .05 });
   const logo = new THREE.Group(); scene.add(logo);
-  const inner = new THREE.Group(); inner.position.y = -.7; logo.add(inner);
-  const R = 1.6, T = .32;
-  const arch = new THREE.Mesh(new THREE.TorusGeometry(R, T, 48, 200, 140 * D), white);
-  arch.rotation.z = 20 * D; inner.add(arch);
-  for (const a of [20, 160]) {
+  const inner = new THREE.Group(); inner.position.y = -.9; logo.add(inner);
+  const R = 1.7, T = .2;
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(R, T, 48, 200, 150 * D), white);
+  arch.rotation.z = 15 * D; inner.add(arch);
+  for (const a of [15, 165]) {
     const cap = new THREE.Mesh(new THREE.SphereGeometry(T, 48, 32), white);
     cap.position.set(Math.cos(a * D) * R, Math.sin(a * D) * R, 0); inner.add(cap);
   }
-  const dot = new THREE.Mesh(new THREE.SphereGeometry(.445, 64, 48), white); inner.add(dot);
+  // てっぺんの光る玉：白い玉、青い光、まわりにぼんやりした光
+  const top = new THREE.Mesh(new THREE.SphereGeometry(.34, 64, 48), new THREE.MeshPhysicalMaterial({ color: 0xffffff, emissive: 0x0a84ff, emissiveIntensity: .55, roughness: .15, clearcoat: 1 }));
+  top.position.set(0, R, .02); inner.add(top);
+  const zl = new THREE.PointLight(0x0a84ff, 3, 6); zl.position.set(0, R, .8); inner.add(zl);
+  const halo = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(10,132,255,.85)'); g.addColorStop(.35, 'rgba(10,132,255,.35)'); g.addColorStop(1, 'rgba(10,132,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+    sp.scale.set(2.4, 2.4, 1); sp.position.set(0, R, -.1); return sp;
+  })();
+  inner.add(halo);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(.24, 64, 48), white); inner.add(dot);
 
   // ツールの玉
   const balls = PICK.map((t, i) => {
@@ -686,7 +710,8 @@ function startGL() {
     const a = ease(seg(p, .1, .42)), b = ease(seg(p, .42, .6));
     dot.getWorldPosition(dotPos);
     const gulp = Math.sin(Math.PI * seg(p, .45, .66));
-    dot.scale.setScalar(1 + gulp * .28);
+    dot.scale.setScalar(1 + gulp * .5);
+    halo.material.opacity = .85 + Math.sin(t * 1.6) * .15;
     files.forEach((m, i) => {
       const u = m.userData;
       const ang = u.oa + t * .25 * u.sp + p * 5;
@@ -703,7 +728,7 @@ function startGL() {
     balls.forEach((m, i) => {
       const q = clamp(k * 1.6 - i * .075);
       const e = q > 0 ? back(q) : 0;
-      const tx = Math.cos(m.userData.a) * R, ty = Math.sin(m.userData.a) * R;
+      const tx = Math.cos(m.userData.a) * R * 1.42, ty = Math.sin(m.userData.a) * R * 1.42;
       m.position.set(tx * e, ty * e, .34 * clamp(e));
       m.scale.setScalar(Math.max(.001, clamp(q * 2)));
     });
@@ -786,8 +811,53 @@ function demo(p) {
   const tIn = seg(p, .71, .77);
   dtoast.style.opacity = tIn;
   dtoast.style.transform = `translate(-50%,${(1 - tIn) * 14}px)`;
-  const step = p < .15 ? 0 : p < .41 ? 1 : p < .66 ? 2 : 3;
-  stepEls.forEach((li, i) => li.classList.toggle('on', i === step));
+  const step = STEP.findIndex((a, i) => p >= a && p < (STEP[i + 1] ?? 2));
+  stepEls.forEach((li, i) => {
+    li.classList.toggle('on', i === step);
+    if (i === step) li.querySelector('em').style.height = seg(p, a0(i), a1(i)) * 100 + '%';   // 進み具合のバー
+  });
+}
+
+// ---- 使い方のデモ：Apple みたいに、画面に入ったら勝手に動く ----
+// （前はスクロールで動かしていたので、スクロールを止めるとデモも止まっていた）
+const STEP = [0, .15, .41, .66];            // それぞれの手順が始まるところ
+const a0 = i => STEP[i], a1 = i => STEP[i + 1] ?? 1;
+const LONG = 9;                              // 1周の秒数
+let dt0 = calm ? .5 : 0;                     // デモの今の位置（0〜1）
+let playing = !calm;                         // 動きを減らす設定の人は、止めた状態から
+let seen = false;                            // 一度でも画面に入ったか
+const pp = $('#pp');
+const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg>';
+function setPlay(on) {
+  playing = on;
+  pp.innerHTML = on ? PAUSE : PLAY;
+  pp.setAttribute('aria-label', on ? '一時停止' : '再生');
+}
+setPlay(playing);
+pp.addEventListener('click', () => setPlay(!playing));
+// 手順をクリックすると、そこから再生
+stepEls.forEach((li, i) => {
+  const go = () => { dt0 = a0(i) + .001; setPlay(true); };
+  li.addEventListener('click', go);
+  li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+});
+// はじめて画面に入ったら、最初から再生
+new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting && !seen) { seen = true; if (playing) dt0 = 0; }
+}), { threshold: .45 }).observe($('#mac'));
+
+let last = 0;
+function play(now) {
+  const step = last ? Math.min(.1, (now - last) / 1000) : 0;
+  last = now;
+  if (playing && seen && !document.hidden) {
+    dt0 += step / LONG;
+    if (dt0 >= 1) dt0 = 0;   // 最後まで行ったら、また最初から
+  }
+  // 1周のつなぎ目は、ふわっと
+  scr.style.opacity = Math.min(seg(dt0, 0, .02) + (dt0 < .02 && !playing ? 1 : 0), 1 - seg(dt0, .975, 1));
+  demo(dt0);
 }
 
 // =====================================================
@@ -825,7 +895,7 @@ function loop(now) {
     $('#gl').style.opacity = 1 - seg(hp, .9, 1);
     if (gl) gl.draw(hp, now);
   }
-  if (vis(how)) demo(prog(how));
+  if (vis(how)) play(now);
   if (vis(why)) light(prog(why));
   requestAnimationFrame(loop);
 }
@@ -1036,8 +1106,8 @@ show.observe(pg);
     $('#dlLead').innerHTML = 'ダウンロードして、ひらいて、<span class="nb"><kbd>Alt</kbd> <kbd>Q</kbd>。それだけ。</span>';
   }
   // どっちのOSか選ぶ画面（わかったほうを上に「おすすめ」で出す）
-  const mac = { href: MAC, name: 'Mac 用', sub: 'FilePop.dmg ・ macOS 13 以降', ic: $('#dlMac svg').outerHTML };
-  const win = { href: WIN, name: 'Windows 用', sub: 'FilePop-Setup.exe ・ Windows 10/11', ic: $('#dlWin svg').outerHTML };
+  const mac = { href: MAC, name: 'Mac 用', sub: 'Zenith.dmg ・ macOS 13 以降', ic: $('#dlMac svg').outerHTML };
+  const win = { href: WIN, name: 'Windows 用', sub: 'Zenith-Setup.exe ・ Windows 10/11', ic: $('#dlWin svg').outerHTML };
   const isMac = /mac/i.test(plat) && !/iphone|ipad/i.test(navigator.userAgent) && navigator.maxTouchPoints < 2;
   const known = isWin || isMac;   // スマホやiPadのときは「この PC」と出さない
   const list = isWin ? [win, mac] : [mac, win];

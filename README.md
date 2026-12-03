@@ -1,4 +1,4 @@
-# FilePop
+# Zenith
 
 ファイルにマウスを合わせてショートカット。マウスのまわりに、よく使う道具がひらく。Mac / Windows 用、無料。
 
@@ -8,26 +8,26 @@
 
 ## ダウンロード（いつも最新）
 
-- Mac：[FilePop.dmg](https://github.com/kukkiiKUNN/filepop/releases/latest/download/FilePop.dmg)（macOS 13 以降）
-- Windows：[FilePop-Setup.exe](https://github.com/kukkiiKUNN/filepop/releases/latest/download/FilePop-Setup.exe)（Windows 10 / 11）
+- Mac：[Zenith.dmg](https://github.com/kukkiiKUNN/filepop/releases/latest/download/Zenith.dmg)（macOS 13 以降）
+- Windows：[Zenith-Setup.exe](https://github.com/kukkiiKUNN/filepop/releases/latest/download/Zenith-Setup.exe)（Windows 10 / 11）
 
 これまでのバージョンと新しいところ：[Releases](https://github.com/kukkiiKUNN/filepop/releases)
 
 ## はじめかた
 
 **Mac**
-1. DMG をひらいて、FilePop を Applications フォルダにドラッグ
-2. 設定の「アクセシビリティ」で FilePop をオン
+1. DMG をひらいて、Zenith を Applications フォルダにドラッグ
+2. 設定の「アクセシビリティ」で Zenith をオン
 3. Finder でファイルにマウスを合わせて **⌥ Q**
 
 「壊れている」「開けない」と出たら、ターミナルでこれを1回だけ：
 
 ```
-xattr -cr /Applications/FilePop.app
+xattr -cr /Applications/Zenith.app
 ```
 
 **Windows**
-1. FilePop-Setup.exe をひらく（「PC が保護されました」と出たら「詳細情報」→「実行」）
+1. Zenith-Setup.exe をひらく（「PC が保護されました」と出たら「詳細情報」→「実行」）
 2. エクスプローラーやデスクトップでファイルにマウスを合わせて **Alt + Q**
 
 ## 感想・バグ報告
