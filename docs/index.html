@@ -343,7 +343,7 @@ footer svg{width:20px;height:20px}
 <section class="band2" id="tools">
   <div class="wrap">
     <div class="head rv">
-      <h2><span class="nb">よく使う道具を、</span><span class="nb">16個。</span></h2>
+      <h2><span class="nb">よく使う道具を、</span><span class="nb">20個。</span></h2>
       <p class="lead">パレットに置けるのは<b>8個まで</b>。どれを出すか、どの順番にするかは設定で自由に変えられます。何個か選んでいれば、<b>選んだ全部にまとめて</b>効きます。「ファイルの種類に合わせて入れ替える」をオンにすると、画像なら画像の道具、動画なら動画の道具に自動で入れ替わります。</p>
     </div>
     <div class="grid" id="toolgrid"></div>
@@ -522,6 +522,10 @@ const ic = {
   cal: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/>',
   term: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3M12.5 15h4.5"/>',
   trash: '<path d="M4 7h16M10 3h4M6 7l1 13a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 17 20l1-13M10 11v6M14 11v6"/>',
+  wand: '<path d="M4 20 15 9M13 7l4 4M17 3v3M15.5 4.5h3M20 8v2M19 9h2M8 4v2M7 5h2"/>',
+  pdf: '<path d="M7 3h7l5 5v13H7zM14 3v5h5M9.5 12.5h7M9.5 16h4.5"/>',
+  pdfs: '<path d="M9 6h6l4 4v11H9zM15 6v4h4M5 17V3h7"/>',
+  clip: '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 6V3.5h6V6zM8.5 11h7M8.5 15H13"/>',
   ocr: '<path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M8 8.5h8M12 8.5V16"/>',
   air: '<circle cx="12" cy="15" r="1.6"/><path d="M8.5 18.5a5 5 0 1 1 7 0M5.6 21.4a9 9 0 1 1 12.8 0"/>',
   share: '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/>',
@@ -550,6 +554,10 @@ const TOOLS = [
   { id: 'airdrop', name: 'AirDrop', ic: 'air', c: '#0a84ff', def: 0, mac: 1, desc: 'そのまま AirDrop で送る。' },
   { id: 'share', name: '共有', ic: 'share', c: '#5e5ce6', def: 0, mac: 1, desc: 'メッセージやメールで送る、いつもの共有メニュー。' },
   { id: 'shortcut', name: 'Macのショートカット', ic: 'layers', c: '#ff375f', def: 0, mac: 1, desc: '「ショートカット」アプリで作ったものに、ファイルを渡して動かす。' },
+  { id: 'noBg', name: '背景を消す', ic: 'wand', c: '#bf5af2', def: 0, mac: 1, desc: '写真の人や物だけを切り抜いて、背景が透明な PNG にする。' },
+  { id: 'toPdf', name: 'PDFにまとめる', ic: 'pdf', c: '#ff6961', def: 0, desc: '選んだ画像を名前の順に並べて、1つの PDF にする。' },
+  { id: 'pdfJoin', name: 'PDFをつなげる', ic: 'pdfs', c: '#ff6961', def: 0, mac: 1, desc: 'いくつかの PDF を、1つにつなげる。' },
+  { id: 'clip', name: 'クリップボード', ic: 'clip', c: '#ff9f0a', def: 1, desc: '何もないところで押すと出る。最近コピーした文字を選んで、そのまま貼り付け。' },
   { id: 'trash', name: 'ゴミ箱へ', ic: 'trash', c: '#ff453a', def: 1, desc: 'そのままゴミ箱に入れる。' }
 ];
 const PICK = ['zip', 'unzip', 'imgSmall', 'videoSmall', 'toJpg', 'copyPath', 'copy', 'trash'].map(id => TOOLS.find(t => t.id === id));
