@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FilePop</title>
+<meta name="description" content="Finderでファイルにマウスを合わせて ⌥Q。マウスのまわりに、よく使う道具がひらく Mac / Windows アプリ。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect x='100' y='100' width='824' height='824' rx='185' fill='%23111'/%3E%3Cpath d='M295.9 551.3A230 230 0 0 1 728.1 551.3' fill='none' stroke='%23fff' stroke-width='92' stroke-linecap='round'/%3E%3Ccircle cx='512' cy='630' r='64' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FilePop">
+<meta property="og:title" content="FilePop">
+<meta property="og:description" content="ファイルにマウスを合わせてショートカット。マウスのまわりに、よく使う道具がひらく。Mac / Windows 用、無料。">
+<meta property="og:url" content="https://kukkiikunn.github.io/filepop/">
+<meta property="og:image" content="https://kukkiikunn.github.io/filepop/icon.png">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE   occasion: an Apple keynote product page, at night
+   IDEA    the black keynote stage: one object lit, and the scroll scrubs the story like a film
+   PICTURE the white arch-and-dot mark in 3D swallowing files, then the real palette opening in a Finder window
+   COLOUR  black ground, #f5f5f7 ink, #86868b grey, the app's tool colours and its rainbow glow as the only accents
+   TYPE    SF Pro / Hiragino first (Apple's own), Inter + Noto Sans JP as fallbacks
+   LAYOUT  full-screen sticky chapters on a laptop; on a phone the stage sits above the captions */
+:root{color-scheme:dark;--bg:#000;--ink:#f5f5f7;--mute:#86868b;--dim:#424245;--card:#141416;--line:rgba(255,255,255,.1);--blue:#2997ff;--glow:conic-gradient(from var(--a,0deg),#ff375f,#ff9f0a,#ffd60a,#30d158,#64d2ff,#bf5af2,#ff375f)}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Hiragino Kaku Gothic ProN",Inter,"Noto Sans JP",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}
+h2{font-size:clamp(34px,5.6vw,64px);line-height:1.08;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+h3{font-size:21px;line-height:1.3;font-weight:700}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(22px,4vw)}
+.nb{display:inline-block}
+.lead{font-size:clamp(17px,1.9vw,21px);color:var(--mute);max-width:40em;text-wrap:pretty}
+.lead b{color:var(--ink);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;background:var(--blue);color:#fff;font-weight:600;font-size:17px;border:0;cursor:pointer;text-decoration:none!important;transition:background .2s,transform .2s}
+.btn:hover{background:#0077ed}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--blue);padding:0 8px}
+.btn.ghost:hover{text-decoration:underline!important}
+.btn svg{width:18px;height:18px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
+
+/* nav */
+nav{position:fixed;inset:0 0 auto;z-index:50;height:52px;display:flex;align-items:center;gap:18px;padding:0 max(22px,4vw);background:rgba(0,0,0,.62);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+nav .logo{display:flex;align-items:center;gap:9px;color:var(--ink);font-weight:700;font-size:18px;letter-spacing:-.01em;text-decoration:none!important;margin-right:auto}
+nav .logo svg{width:26px;height:26px}
+.beta{display:inline-flex;align-items:center;margin-left:8px;padding:2px 8px 3px;border-radius:999px;background:#ff9f0a;color:#000;font-size:11px;font-weight:800;line-height:1.3;letter-spacing:0}
+.beta.bh{margin:-4px 0 0;padding:4px 12px 5px;font-size:13px;animation:rise 1.4s cubic-bezier(.2,.8,.2,1) both .35s}
+nav .links{display:flex;gap:22px}
+nav .links a{color:#d2d2d7;font-size:14px}
+nav .links a:hover{color:#fff;text-decoration:none}
+nav .btn{min-height:32px;padding:0 15px;font-size:14px}
+@media(max-width:760px){nav .links{display:none}}
+
+/* hero */
+.hero{height:330vh;position:relative}
+.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.hero .stick{background:radial-gradient(60% 50% at 50% 42%,#1b1b20 0%,#000 70%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.t1,.t2{position:absolute;left:0;right:0;text-align:center;padding:0 22px;pointer-events:none}
+.t1{bottom:max(9vh,64px);display:flex;flex-direction:column;align-items:center;gap:14px}
+.t1 h1{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;font-size:clamp(68px,12vw,168px);line-height:.95;letter-spacing:-.045em;font-weight:800;background:linear-gradient(180deg,#fff 30%,#9a9aa0);-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise 1.4s cubic-bezier(.2,.8,.2,1) both .2s}
+.t1 p{font-size:clamp(21px,2.6vw,30px);font-weight:700;letter-spacing:-.01em;animation:rise 1.4s cubic-bezier(.2,.8,.2,1) both .45s}
+.t1 .row{display:flex;gap:14px;align-items:center;margin-top:10px;pointer-events:auto;animation:rise 1.4s cubic-bezier(.2,.8,.2,1) both .7s}
+.t2{bottom:max(9vh,64px);opacity:0;display:flex;flex-direction:column;align-items:center;gap:16px}
+.t2 h2{font-size:clamp(36px,6vw,76px)}
+.t2 .lead{text-align:center}
+.cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:26px;height:40px;border:2px solid rgba(255,255,255,.35);border-radius:14px}
+.cue::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:cue 1.8s infinite}
+.fallback{display:none;position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:min(46vw,300px)}
+.nogl .fallback{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+@keyframes cue{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;padding:0 .35em;border-radius:.28em;background:linear-gradient(#3a3a3e,#232326);border:1px solid #4a4a4f;box-shadow:0 .12em 0 #0d0d0f;font:inherit;font-weight:700;line-height:1.35;color:#fff}
+
+/* how (scrubbed demo) */
+.how{height:560vh;position:relative}
+.how .stick{display:flex;align-items:center}
+.howgrid{width:100%;max-width:1240px;margin:0 auto;padding:60px max(22px,4vw) 20px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2fr);gap:clamp(24px,4vw,56px);align-items:center}
+.howhead{grid-column:1/-1}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:22px;counter-reset:s}
+.steps li{color:var(--dim);transition:color .4s}
+.steps li b{display:block;font-size:clamp(21px,2.2vw,28px);line-height:1.2;letter-spacing:-.01em;transition:color .4s}
+.steps li span{display:block;font-size:16px;margin-top:4px;line-height:1.55}
+.steps li.on{color:var(--mute)}
+.steps li.on b{color:var(--ink)}
+.mac{position:relative;width:100%;aspect-ratio:16/10;border-radius:clamp(12px,1.6vw,20px);overflow:hidden;box-shadow:0 40px 120px -30px rgba(80,120,255,.25),0 0 0 1px rgba(255,255,255,.08)}
+.scr{position:absolute;left:0;top:0;width:960px;height:600px;transform-origin:0 0;background:radial-gradient(90% 80% at 20% 10%,#25405e 0%,transparent 60%),radial-gradient(70% 70% at 90% 100%,#4a2b3f 0%,transparent 60%),#0d1118;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+.win{position:absolute;left:60px;top:36px;width:840px;height:510px;border-radius:14px;background:rgba(28,28,31,.94);border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 60px rgba(0,0,0,.5);overflow:hidden}
+.bar{height:52px;display:flex;align-items:center;gap:16px;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03)}
+.dots{display:flex;gap:8px}
+.dots i{width:12px;height:12px;border-radius:50%;background:#ff5f57}
+.dots i+i{background:#febc2e}
+.dots i+i+i{background:#28c840}
+.bar .ttl{margin-left:150px;font-size:14px;font-weight:700;color:#e6e6ea;display:flex;align-items:center;gap:12px}
+.bar .ttl svg{width:14px;height:14px;color:#8e8e93}
+.side{position:absolute;left:0;top:52px;bottom:0;width:180px;padding:14px 10px;background:rgba(255,255,255,.025);border-right:1px solid rgba(255,255,255,.06);font-size:13px;color:#d1d1d6}
+.side small{display:block;font-size:11px;color:#8e8e93;font-weight:700;margin:2px 8px 6px}
+.side div{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:6px}
+.side div.sel{background:rgba(255,255,255,.1)}
+.side svg{width:15px;height:15px;color:#0a84ff;flex:none}
+.cell{position:absolute;width:112px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#e5e5ea;text-align:center;transform:translate(-50%,-38px)}
+.cell svg{width:64px;height:64px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.cell span{padding:1px 6px;border-radius:5px;line-height:1.4}
+#newzip{opacity:0}
+.glow{position:absolute;border-radius:16px;padding:2.5px;background:var(--glow);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:spin 2.4s linear infinite;pointer-events:none}
+.glow.soft{padding:9px;filter:blur(9px);opacity:.9}
+@keyframes spin{to{--a:360deg}}
+.band{position:absolute;overflow:visible;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+.bub{position:absolute;left:0;top:0;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;display:grid;place-items:center;color:var(--c);transition:background .12s,color .12s}
+.bub svg{width:22px;height:22px}
+.bub.over{background:var(--c);color:#fff}
+.bub em{position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,.55);color:rgba(255,255,255,.8);font:700 9px/16px -apple-system,sans-serif;font-style:normal;text-align:center;opacity:0}
+.bub.over em{opacity:1}
+.tag{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:rgba(50,50,54,.9);border:1px solid rgba(255,255,255,.15)}
+.toast{position:absolute;left:50%;display:flex;align-items:center;gap:9px;white-space:nowrap;padding:10px 16px;border-radius:999px;background:rgba(44,44,48,.94);border:1px solid rgba(255,255,255,.15);box-shadow:0 12px 30px rgba(0,0,0,.35);font-size:13px;font-weight:500;color:#fff;transform:translate(-50%,0)}
+.toast svg{width:18px;height:18px;flex:none}
+.keys{position:absolute;left:50%;top:430px;display:flex;gap:10px;transform:translateX(-50%)}
+.keys b{display:grid;place-items:center;width:64px;height:58px;border-radius:12px;background:linear-gradient(#3b3b40,#28282c);border:1px solid #55555b;box-shadow:0 5px 0 #111114,0 10px 24px rgba(0,0,0,.4);color:#fff;font:600 22px/1 -apple-system,sans-serif;transition:transform .12s,box-shadow .12s}
+.keys b small{display:block;font-size:10px;color:#a1a1a6;margin-top:4px;font-weight:500}
+.keys.down b{transform:translateY(4px);box-shadow:0 1px 0 #111114,0 0 26px rgba(255,255,255,.18)}
+.cur{position:absolute;left:0;top:0;width:24px;height:34px;z-index:5;will-change:transform;backface-visibility:hidden}
+@media(max-width:900px){.how{height:500vh}.howgrid{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:68px}.stage{order:2}.steps{order:3;gap:12px}.steps li span{font-size:14px}.steps li:not(.on){display:none}}
+
+/* why */
+.why{height:240vh;position:relative}
+.why .stick{display:flex;align-items:center}
+.say{font-size:clamp(30px,5.2vw,64px);line-height:1.28;letter-spacing:-.02em;font-weight:800;max-width:1000px;text-wrap:pretty}
+.say span{color:#2c2c2e;transition:color .25s}
+.say span.lit{color:var(--ink)}
+.say span.lit.hot{background:var(--glow);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* tools */
+.band2{padding:clamp(90px,12vw,160px) 0}
+.head{display:flex;flex-direction:column;gap:18px;margin-bottom:clamp(36px,5vw,64px)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tool{position:relative;background:var(--card);border-radius:22px;padding:24px 22px 22px;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s}
+.tool:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.tool .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.tool .ic svg{width:25px;height:25px}
+.tool p{font-size:15px;line-height:1.55;color:var(--mute)}
+.tool .def{position:absolute;top:22px;right:20px;font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.tool .def::before{content:"";width:7px;height:7px;border-radius:50%;background:#30d158}
+.note{margin-top:22px;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.note::before{content:"";width:7px;height:7px;border-radius:50%;background:#30d158}
+.note.gray{margin-top:6px}.note.gray::before,.tool .def.only::before{background:#8e8e93}
+@media(max-width:980px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tool{padding:18px 16px}.tool .def{display:none}}
+
+/* playground */
+.try{background:linear-gradient(#000,#0a0a0c 30%,#0a0a0c 70%,#000)}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:#1c1c1f;border:1px solid var(--line)}
+.seg button{min-height:38px;padding:0 18px;border-radius:999px;border:0;background:transparent;color:var(--mute);font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:#3a3a3e;color:#fff}
+.reset{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px inherit;font-family:inherit;cursor:pointer}
+.reset:hover{background:#1c1c1f}
+#pg{position:relative;height:clamp(460px,58vw,600px);border-radius:28px;overflow:hidden;background:radial-gradient(80% 70% at 15% 0%,#22374f,transparent 60%),radial-gradient(60% 70% at 100% 100%,#3f2737,transparent 60%),#0c0f15;border:1px solid var(--line);cursor:default;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+@media(max-width:600px){.pf{width:84px;margin-left:-42px}.pf svg{width:52px;height:52px}}
+#pg:focus-visible{outline-offset:4px}
+.pf{position:absolute;width:104px;margin-left:-52px;margin-top:-40px;padding:6px 4px;border:0;border-radius:10px;background:transparent;color:#f2f2f7;font:500 12px/1.35 inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:left .45s cubic-bezier(.2,.8,.2,1),top .45s cubic-bezier(.2,.8,.2,1)}
+.pf svg{width:64px;height:64px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));transition:transform .2s}
+.pf:hover svg{transform:scale(1.05)}
+.pf span{text-shadow:0 1px 3px rgba(0,0,0,.6);overflow-wrap:anywhere}
+.pf.act span{opacity:0}
+.pf.born{animation:born .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes born{from{opacity:0;transform:scale(.4)}}
+.pal{position:absolute;width:0;height:0;z-index:3}
+.pal .bub{background:transparent;transform:translate(0,0) scale(.2);opacity:0;transition:transform .36s cubic-bezier(.34,1.5,.64,1),opacity .2s,background .12s,color .12s;cursor:pointer;border:0;padding:0;font:inherit}
+.pal.on .bub{opacity:1}
+.pal .ring .bub,.pal.ring .bub{background:rgba(40,40,44,.88);box-shadow:0 0 0 1px rgba(255,255,255,.18),0 6px 14px rgba(0,0,0,.35);width:56px;height:56px;margin:-28px 0 0 -28px}
+.pal .bub.over{background:var(--c);color:#fff;transform:var(--t) scale(1.16)!important}
+.pal .bub img,.pal .bub .app{width:36px;height:36px}
+.pal .band path{transition:stroke-dasharray .4s cubic-bezier(.2,.9,.3,1),stroke-dashoffset .4s cubic-bezier(.2,.9,.3,1)}
+.pal .rline{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.12);transform:translate(-50%,-50%) scale(.3);opacity:0;transition:transform .34s cubic-bezier(.34,1.4,.64,1),opacity .3s}
+.pal.on .rline{transform:translate(-50%,-50%) scale(1);opacity:1}
+.pal .tag{opacity:0;transition:opacity .2s .08s}
+.pal.on .tag{opacity:1}
+.pal .glow,.pal .pdot{opacity:0;transform:scale(.6);transition:opacity .25s,transform .3s cubic-bezier(.34,1.5,.64,1)}
+.pal.on .glow,.pal.on .pdot{opacity:1;transform:scale(1)}
+.pal.on .glow.soft{opacity:.9}
+.pdot{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);display:grid;place-items:center}
+.pdot::after{content:"";width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff}
+#pg .toast{bottom:22px;opacity:0;transform:translate(-50%,16px);transition:opacity .25s,transform .35s cubic-bezier(.34,1.4,.64,1);z-index:4;max-width:calc(100% - 32px);white-space:normal}
+#pg .toast.on{opacity:1;transform:translate(-50%,0)}
+.hint{font-size:15px;color:var(--mute)}
+.hint kbd{font-size:13px}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.bx{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:28px;display:flex;flex-direction:column;gap:10px;overflow:hidden;position:relative}
+.bx p{font-size:16px;color:var(--mute);line-height:1.6}
+.bx .pic{flex:1;min-height:170px;display:grid;place-items:center;margin-top:12px}
+.b3{grid-column:span 3}.b2{grid-column:span 2}.b6{grid-column:1/-1}
+.win2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px}
+.win2>div:first-child{flex:1 1 320px;display:flex;flex-direction:column;gap:10px}
+@media(max-width:900px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.b3,.b2{grid-column:span 2}}
+@media(min-width:601px) and (max-width:900px){.b2{grid-column:span 1}}
+.kcaps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.kcaps kbd{width:44px;height:44px;font-size:17px;border-radius:10px}
+.menu{width:min(100%,300px);border-radius:14px;background:rgba(44,44,48,.95);border:1px solid rgba(255,255,255,.12);padding:6px;font-size:14px;box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.menu div{padding:7px 10px;border-radius:7px;display:flex;justify-content:space-between;gap:10px;color:#e5e5ea}
+.menu div.hi{background:#0a64d8;color:#fff}
+.menu hr{border:0;border-top:1px solid rgba(255,255,255,.1);margin:5px 8px}
+.menu small{color:#98989d;font-size:13px}
+
+/* start */
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:n}
+.st{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:26px;display:flex;flex-direction:column;gap:10px}
+.st .pic{height:180px;border-radius:16px;background:#0c0c0e;border:1px solid var(--line);display:grid;place-items:center;margin-bottom:8px;overflow:hidden}
+.st h3::before{counter-increment:n;content:counter(n);display:inline-grid;place-items:center;width:28px;height:28px;margin-right:10px;border-radius:50%;background:#fff;color:#000;font-size:15px;vertical-align:2px}
+.st p{font-size:16px;color:var(--mute)}
+.code{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:20px 22px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.code p{flex:1 1 300px;font-size:15px;color:var(--mute)}
+.code p b{color:var(--ink)}
+.code pre{flex:1 1 300px;margin:0;padding:12px 14px;border-radius:12px;background:#000;border:1px solid var(--line);font:500 14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e5e5ea;overflow-x:auto}
+.copy{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#1c1c1f;color:var(--ink);font:600 14px inherit;font-family:inherit;cursor:pointer}
+@media(max-width:820px){.steps3{grid-template-columns:minmax(0,1fr)}}
+
+/* download */
+.dl{text-align:center;padding:clamp(100px,14vw,180px) 0 clamp(80px,10vw,140px);background:radial-gradient(50% 45% at 50% 38%,#1d1d22,#000 75%)}
+.dl .wrap{display:flex;flex-direction:column;align-items:center;gap:22px}
+.big{width:clamp(170px,22vw,240px);aspect-ratio:1;perspective:900px;margin-bottom:12px}
+.big svg{width:100%;height:100%;transition:transform .5s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 40px 50px rgba(0,0,0,.6))}
+.big::after{content:"";display:block;width:70%;height:30px;margin:-10px auto 0;border-radius:50%;background:var(--glow);filter:blur(34px);opacity:.22;animation:spin 6s linear infinite}
+.fine{font-size:14px;color:var(--mute)}
+.pick{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transition:opacity .25s}
+.pick[hidden]{display:none}
+.pick.on{opacity:1}
+.sheet{position:relative;width:min(100%,420px);padding:30px 24px 22px;border-radius:28px;background:#1c1c1e;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;transform:translateY(20px) scale(.97);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.pick.on .sheet{transform:none}
+.sheet .pi{width:64px;height:64px}
+.sheet h3{font-size:21px}
+.opts{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.opt{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:#2c2c2e;color:var(--ink);text-align:left;text-decoration:none!important;border:1px solid transparent;transition:background .2s,border-color .2s}
+.opt:hover{background:#3a3a3c}
+.opt svg{width:30px;height:30px;flex:none}
+.opt b{display:block;font-size:17px}
+.opt span{display:block;font-size:13px;color:var(--mute)}
+.opt em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.2);white-space:nowrap}
+.opt.main{background:var(--blue)}
+.opt.main:hover{background:#0077ed}
+.opt.main span{color:rgba(255,255,255,.85)}
+.x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:#2c2c2e;color:#aeaeb2;display:grid;place-items:center;cursor:pointer}
+.x svg{width:16px;height:16px}
+.x:hover{background:#3a3a3c;color:#fff}
+.dlrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(100%,580px);margin-top:6px}
+.dlcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 16px 20px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none!important;transition:transform .25s,border-color .25s,background .25s}
+.dlcard:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.3)}
+.dlcard svg{width:32px;height:32px;margin-bottom:4px}
+.dlcard b{font-size:19px}
+.dlcard span{font-size:13px;color:var(--mute)}
+.dlcard.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.dlcard.main:hover{background:#0077ed}
+.dlcard.main span{color:rgba(255,255,255,.85)}
+@media(max-width:440px){.dlrow{grid-template-columns:minmax(0,1fr)}}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+footer .logo{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:700;margin-right:auto}
+footer svg{width:20px;height:20px}
+
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.glow,.big::after{animation:none}*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="mark" viewBox="0 0 1024 1024"><path d="M295.9 551.3A230 230 0 0 1 728.1 551.3" fill="none" stroke="currentColor" stroke-width="92" stroke-linecap="round"/><circle cx="512" cy="630" r="64" fill="currentColor"/></symbol>
+<linearGradient id="ibg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2e32"/><stop offset="1" stop-color="#08080a"/></linearGradient>
+<linearGradient id="iedge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+<symbol id="appicon" viewBox="0 0 1024 1024"><rect x="100" y="100" width="824" height="824" rx="185" fill="url(#ibg)"/><rect x="102" y="102" width="820" height="820" rx="183" fill="none" stroke="url(#iedge)" stroke-width="4"/><path d="M295.9 551.3A230 230 0 0 1 728.1 551.3" fill="none" stroke="#fff" stroke-width="92" stroke-linecap="round"/><circle cx="512" cy="630" r="64" fill="#fff"/></symbol>
+</defs>
+</svg>
+
+<nav aria-label="メイン">
+  <a class="logo" href="#top"><svg aria-hidden="true"><use href="#appicon"/></svg>FilePop<span class="beta">ベータ版</span></a>
+  <div class="links"><a href="#how">使い方</a><a href="#tools">ツール</a><a href="#try">さわってみる</a><a href="#start">はじめかた</a></div>
+  <button type="button" class="btn" data-pick aria-haspopup="dialog">ダウンロード</button>
+</nav>
+
+<main>
+<section class="hero" id="top">
+  <div class="stick">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <svg class="fallback" viewBox="0 0 1024 1024" aria-hidden="true" style="color:#fff"><use href="#mark"/></svg>
+    <div class="t1">
+      <h1>FilePop</h1>
+      <span class="beta bh">ベータ版</span>
+      <p>マウスの先に、道具がひらく。</p>
+      <div class="row"><button type="button" class="btn" data-pick aria-haspopup="dialog">無料でダウンロード</button><a class="btn ghost" href="#how">動きを見る ›</a></div>
+    </div>
+    <div class="t2">
+      <h2><span class="nb">ファイルに合わせて、</span><span class="nb"><kbd>⌥</kbd> <kbd>Q</kbd></span></h2>
+      <p class="lead">ZIP、軽量化、変換、コピー。よく使う道具が、<b>マウスのまわりにぐるっと</b>並びます。Windows では <b>Alt + Q</b>。</p>
+    </div>
+    <div class="cue" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="stick">
+    <div class="howgrid">
+      <h2 class="howhead">使い方は、これだけ。</h2>
+      <ol class="steps" id="steps">
+        <li class="on"><b>合わせる</b><span>Finderで、使いたいファイルにマウスを合わせる。</span></li>
+        <li><b>押す</b><span><kbd>⌥</kbd> <kbd>Q</kbd> で、ファイルが光ってパレットがひらく。</span></li>
+        <li><b>えらぶ</b><span>ツールをクリック。数字キー 1〜8 でもえらべる。</span></li>
+        <li><b>できあがり</b><span>同じ場所に、もうできてる。右クリックで探しまわらなくていい。</span></li>
+      </ol>
+      <div class="stage">
+        <div class="mac" id="mac" role="img" aria-label="Finderのフォルダ「旅行の写真」にパレットを出して、ZIPにするまでのデモ">
+          <div class="scr" id="scr">
+            <div class="win">
+              <div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="ttl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>ダウンロード</div></div>
+              <div class="side" id="side"></div>
+            </div>
+            <div id="cells"></div>
+            <div id="demo"></div>
+            <div class="keys" id="keys"><b>⌥<small>option</small></b><b>Q</b></div>
+            <div class="toast" id="dtoast" style="top:484px;opacity:0"></div>
+            <svg class="cur" id="cur" viewBox="0 0 24 34"><path d="M3.2 4.2v24l6-6 4.4 9.6 4-1.8-4.3-9.4h8z" fill="rgba(0,0,0,.35)"/><path d="M2 2v24l6-6 4.4 9.6 4-1.8-4.3-9.4H20z" fill="#000" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="why" id="why">
+  <div class="stick"><div class="wrap"><p class="say" id="say">右クリックして、メニューをひらいて、さがして、さらに奥へ。そのいつもの手間を、ショートカットひとつに。</p></div></div>
+</section>
+
+<section class="band2" id="tools">
+  <div class="wrap">
+    <div class="head rv">
+      <h2><span class="nb">よく使う道具を、</span><span class="nb">16個。</span></h2>
+      <p class="lead">パレットに置けるのは<b>8個まで</b>。どれを出すか、どの順番にするかは設定で自由に変えられます。何個か選んでいれば、<b>選んだ全部にまとめて</b>効きます。「ファイルの種類に合わせて入れ替える」をオンにすると、画像なら画像の道具、動画なら動画の道具に自動で入れ替わります。</p>
+    </div>
+    <div class="grid" id="toolgrid"></div>
+    <p class="note">はじめからパレットに入っている8個</p><p class="note gray">Mac だけにある道具</p>
+  </div>
+</section>
+
+<section class="band2 try" id="try">
+  <div class="wrap">
+    <div class="head rv">
+      <h2>さわってみる。</h2>
+      <p class="lead">下のデスクトップは本物と同じ動き。ファイルをクリックするとパレットがひらきます。<b>何もないところ</b>ではアプリのパレット、<b>端っこ</b>ではアーチがくるっと向きを変えてよけます。</p>
+    </div>
+    <div class="ctrl">
+      <div class="seg" role="group" aria-label="パレットの形"><button type="button" id="sArc" aria-pressed="true">アーチ</button><button type="button" id="sRing" aria-pressed="false">輪っか</button></div>
+      <p class="hint">ファイルの上で <kbd>⌥</kbd><kbd>Q</kbd> でもひらく ・ <kbd>1</kbd>〜<kbd>8</kbd> でえらぶ ・ <kbd>esc</kbd> で閉じる</p>
+      <button type="button" class="reset" id="reset">最初に戻す</button>
+    </div>
+    <div id="pg" tabindex="0" aria-label="FilePop をためせるデスクトップ">
+      <div id="desk"></div>
+      <div class="toast" id="ptoast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band2" id="more">
+  <div class="wrap">
+    <div class="head rv">
+      <h2><span class="nb">小さな気くばりが、</span><span class="nb">ぜんぶ入り。</span></h2>
+      <p class="lead">毎日なんども使うものだから、迷わない・待たない・じゃまをしない。</p>
+    </div>
+    <div class="bento">
+      <div class="bx b3 rv">
+        <h3>まとめて選んでも、ひと押し。</h3>
+        <p>Finderで何個か選んで、その1つに合わせて押すだけ。選んでいる全部に、同じツールが効きます。</p>
+        <div class="pic"><svg viewBox="0 0 300 170" width="300" height="170" style="max-width:100%;height:auto" aria-hidden="true" id="multi"></svg></div>
+      </div>
+      <div class="bx b3 rv">
+        <h3>何もないところでは、アプリランチャー。</h3>
+        <p>デスクトップの空きや、ほかのアプリの上で押すと、登録したアプリがぱっと並んですぐ開けます。</p>
+        <div class="pic" id="launchpic"></div>
+      </div>
+      <div class="bx b2 rv">
+        <h3>画面の端でも、よける。</h3>
+        <p>パレットがはみ出しそうなときは、アーチの向きを回して画面の中におさめます。</p>
+        <div class="pic"><svg viewBox="0 0 200 160" width="200" height="160" aria-hidden="true" id="edge"></svg></div>
+      </div>
+      <div class="bx b2 rv">
+        <h3>手はキーボードのまま。</h3>
+        <p>左から時計回りに 1〜8。数字キーでえらんで、esc で閉じる。</p>
+        <div class="pic"><div class="kcaps"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd><kbd>6</kbd><kbd>7</kbd><kbd>8</kbd></div></div>
+      </div>
+      <div class="bx b2 rv">
+        <h3>メニューバーにそっと。</h3>
+        <p>ショートカットは好きなキーに。新しいバージョンもアプリの中からそのまま入れられます。</p>
+        <div class="pic"><div class="menu"><div class="hi">設定…<small style="color:#cfe3ff">⌘ ,</small></div><div>ショートカット<small>⌥ Q</small></div><div>パレットの形<small>アーチ</small></div><hr><div>アップデートを確認<small>自動</small></div></div></div>
+      </div>
+      <div class="bx b6 rv">
+        <div class="win2">
+          <div><h3>Windows でも、同じように。</h3><p>エクスプローラーやデスクトップでファイルに合わせて Alt + Q。同じアーチのパレットが、同じ動きでひらきます。後ろが透けるリキッドグラスも。トレイから設定もアップデートも。</p></div>
+          <div class="kcaps"><kbd style="width:auto;padding:0 16px;height:52px;font-size:19px">Alt</kbd><kbd style="width:52px;height:52px;font-size:19px">Q</kbd></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band2" id="start">
+  <div class="wrap">
+    <div class="head rv">
+      <h2>はじめかた。</h2>
+      <p class="lead">ダウンロードから最初のひと押しまで、1分もかかりません。</p>
+    </div>
+    <div class="steps3">
+      <div class="st rv">
+        <div class="pic"><svg viewBox="0 0 300 180" width="100%" height="100%" aria-hidden="true">
+          <rect x="20" y="20" width="260" height="140" rx="12" fill="#1c1c1f" stroke="rgba(255,255,255,.1)"/>
+          <circle cx="38" cy="36" r="5" fill="#ff5f57"/><circle cx="54" cy="36" r="5" fill="#febc2e"/><circle cx="70" cy="36" r="5" fill="#28c840"/>
+          <use href="#appicon" x="46" y="58" width="72" height="72"/>
+          <text x="82" y="146" fill="#e5e5ea" font-size="11" text-anchor="middle" font-family="-apple-system,sans-serif">FilePop</text>
+          <path d="M132 94h40" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"/><path d="m170 86 10 8-10 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M196 72a5 5 0 0 1 5-5h16l6 6h28a5 5 0 0 1 5 5v40a5 5 0 0 1-5 5h-50a5 5 0 0 1-5-5z" fill="#1e88f7"/><path d="M196 80a5 5 0 0 1 5-5h50a5 5 0 0 1 5 5v38a5 5 0 0 1-5 5h-50a5 5 0 0 1-5-5z" fill="#4fb2ff"/>
+          <path d="M218 106l8-18 8 18M221 100h10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+          <text x="226" y="146" fill="#e5e5ea" font-size="11" text-anchor="middle" font-family="-apple-system,sans-serif">Applications</text>
+        </svg></div>
+        <h3>入れる</h3>
+        <p>DMG をひらいて、FilePop を Applications フォルダにドラッグ。ひらくとメニューバーに出てきます。</p>
+      </div>
+      <div class="st rv">
+        <div class="pic"><svg viewBox="0 0 300 180" width="100%" height="100%" aria-hidden="true">
+          <rect x="24" y="26" width="252" height="128" rx="12" fill="#1c1c1f" stroke="rgba(255,255,255,.1)"/>
+          <text x="42" y="54" fill="#e5e5ea" font-size="13" font-weight="700" font-family="-apple-system,sans-serif">アクセシビリティ</text>
+          <rect x="40" y="70" width="220" height="64" rx="10" fill="#2a2a2e"/>
+          <use href="#appicon" x="48" y="80" width="44" height="44"/>
+          <text x="98" y="107" fill="#fff" font-size="14" font-family="-apple-system,sans-serif">FilePop</text>
+          <rect x="206" y="90" width="42" height="24" rx="12" fill="#30d158"/><circle cx="236" cy="102" r="10" fill="#fff"/>
+        </svg></div>
+        <h3>許可する</h3>
+        <p>設定の「アクセシビリティ」で FilePop をオンに。マウスの下のファイルを見つけるのに使います。</p>
+      </div>
+      <div class="st rv">
+        <div class="pic"><div class="kcaps"><kbd style="width:72px;height:64px;font-size:24px">⌥</kbd><kbd style="width:72px;height:64px;font-size:24px">Q</kbd></div></div>
+        <h3>押す</h3>
+        <p>Finderでファイルにマウスを合わせて <kbd>⌥</kbd> <kbd>Q</kbd>。キーは設定で変えられます。</p>
+      </div>
+    </div>
+    <div class="code rv">
+      <p><b>「壊れている」「開けない」と出たら</b><br>署名していないアプリなので、はじめての時に出ることがあります。ターミナルでこれを1回だけ。</p>
+      <pre id="cmd">xattr -cr /Applications/FilePop.app</pre>
+      <button type="button" class="copy" id="copyBtn">コピー</button>
+    </div>
+    <div class="code rv">
+      <p><b>Windows で「PC が保護されました」と出たら</b><br>これも署名していないためです。「詳細情報」→「実行」で開けます。あとはエクスプローラーやデスクトップでファイルに合わせて <kbd>Alt</kbd> <kbd>Q</kbd>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="dl" id="download">
+  <div class="wrap">
+    <div class="big" id="big"><svg viewBox="0 0 1024 1024" role="img" aria-label="FilePop のアイコン"><use href="#appicon"/></svg></div>
+    <h2><span class="nb">FilePop を、</span><span class="nb" id="dlWhere">あなたの Mac に。</span></h2>
+    <p class="lead" style="text-align:center" id="dlLead">ダウンロードして、ドラッグして、<span class="nb"><kbd>⌥</kbd> <kbd>Q</kbd>。それだけ。</span></p>
+    <div class="dlrow">
+      <a class="dlcard" id="dlMac" href="https://github.com/kukkiiKUNN/filepop/releases/latest/download/FilePop.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.8"/><path d="M2 19h20l-1.5-4h-17z"/></svg><b>Mac 用</b><span>FilePop.dmg ・ macOS 13 以降</span></a>
+      <a class="dlcard" id="dlWin" href="https://github.com/kukkiiKUNN/filepop/releases/latest/download/FilePop-Setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="13" rx="1.8"/><path d="M9 20.5h6M12 16.5v4"/></svg><b>Windows 用</b><span>FilePop-Setup.exe ・ Windows 10 / 11</span></a>
+    </div>
+    <p class="fine">いまはベータ版です（バージョンが 0. の間） ・ どちらも無料 ・ 押すといつも最新版がダウンロードされます ・ <a href="https://github.com/kukkiiKUNN/filepop/releases">新しいところ ›</a></p>
+  </div>
+</section>
+</main>
+
+<div class="pick" id="pick" role="dialog" aria-modal="true" aria-labelledby="pickTitle" hidden>
+  <div class="sheet">
+    <button type="button" class="x" id="pickClose" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <svg class="pi" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#appicon"/></svg>
+    <h3 id="pickTitle">どちらのパソコンで使いますか？</h3>
+    <div class="opts" id="pickOpts"></div>
+    <p class="fine">いまはベータ版です ・ どちらも無料 ・ いつも最新版がダウンロードされます</p>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span class="logo"><svg aria-hidden="true"><use href="#appicon"/></svg>FilePop</span>
+    <a href="https://github.com/kukkiiKUNN/filepop/releases">リリース</a>
+    <a href="https://github.com/kukkiiKUNN/filepop/issues">感想・バグ報告</a>
+    <span>© 2026 kukkiiKUNN</span>
+    <span style="flex-basis:100%">Mac、Finder、AirDrop は Apple Inc. の、Windows は Microsoft Corporation の商標です。FilePop はどちらの会社とも関係のない個人のアプリです。</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const out = t => 1 - Math.pow(1 - t, 3);
+const back = t => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
+const mix = (a, b, t) => a + (b - a) * t;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D = Math.PI / 180;
+
+// ---- 道具のデータ ----
+const ic = {
+  zip: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 6h2M12 8h2M10 10h2M12 12h2"/><rect x="10.3" y="14.5" width="3.4" height="4" rx="1"/>',
+  unzip: '<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9M7.8 5.2l8.5 4.6"/>',
+  img: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m3.5 17 5-5 4 4 2.5-2.5 5.5 5"/>',
+  film: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 4v16M16.5 4v16M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/>',
+  wave: '<path d="M4 11v2M8 7v10M12 3v18M16 7v10M20 11v2"/>',
+  jpg: '<rect x="7" y="7" width="14" height="12" rx="2"/><path d="M17 4H5a2 2 0 0 0-2 2v10"/><path d="m7.5 17 4-4 3 3 2-2 4 4"/>',
+  png: '<rect x="3" y="8" width="18" height="13" rx="2.5"/><path d="M6 5h12M8.5 2.5h7"/><path d="m3.5 19 5-5 4 4 2.5-2.5 5.5 5"/>',
+  link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/>',
+  dup: '<rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/><path d="M14.5 11.5v6M11.5 14.5h6"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/>',
+  term: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3M12.5 15h4.5"/>',
+  trash: '<path d="M4 7h16M10 3h4M6 7l1 13a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 17 20l1-13M10 11v6M14 11v6"/>',
+  ocr: '<path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M8 8.5h8M12 8.5V16"/>',
+  air: '<circle cx="12" cy="15" r="1.6"/><path d="M8.5 18.5a5 5 0 1 1 7 0M5.6 21.4a9 9 0 1 1 12.8 0"/>',
+  share: '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/>',
+  layers: '<path d="m12 3 9 4.5-9 4.5-9-4.5z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/>',
+  calc: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+  note: '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  ok: '<circle cx="12" cy="12" r="10" fill="#30d158" stroke="none"/><path d="m7.5 12.3 3 3 6-6.3" stroke="#fff"/>',
+  ng: '<path d="M10.3 3.5a2 2 0 0 1 3.4 0l8 14A2 2 0 0 1 20 20.5H4a2 2 0 0 1-1.7-3z" fill="#ffd60a" stroke="none"/><path d="M12 9v4.5M12 17h.01" stroke="#000"/>'
+};
+const svg = (k, sw = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
+
+const TOOLS = [
+  { id: 'zip', name: 'ZIPにする', ic: 'zip', c: '#ff9f0a', def: 1, desc: '1個なら「名前.zip」、何個かなら「アーカイブ.zip」にまとめる。' },
+  { id: 'unzip', name: '解凍する', ic: 'unzip', c: '#ac8e68', def: 1, desc: '同じ場所に展開。中身がフォルダ1個なら、二重にしない。' },
+  { id: 'imgSmall', name: '画像を軽く', ic: 'img', c: '#30d158', def: 1, desc: '長い辺2048px・画質70の「-small.jpg」を作る。' },
+  { id: 'videoSmall', name: '動画を軽く', ic: 'film', c: '#ff375f', def: 1, desc: 'HEVC・最大1080pの「-small.mp4」を作る。' },
+  { id: 'audio', name: '音だけ取り出す', ic: 'wave', c: '#bf5af2', def: 0, desc: '動画から、音だけの .m4a を作る。' },
+  { id: 'toJpg', name: 'JPGに変換', ic: 'jpg', c: '#40c8e0', def: 1, desc: 'HEIC や PNG を、そのまま JPG に。' },
+  { id: 'toPng', name: 'PNGに変換', ic: 'png', c: '#64d2ff', def: 0, desc: '画像を PNG に変換する。' },
+  { id: 'copyPath', name: 'パスをコピー', ic: 'link', c: '#0a84ff', def: 1, desc: 'ファイルの場所をクリップボードへ。' },
+  { id: 'copy', name: '複製', ic: 'dup', c: '#5e5ce6', def: 1, desc: '「〇〇 のコピー」をとなりに作る。' },
+  { id: 'date', name: '日付をつける', ic: 'cal', c: '#63e6e2', def: 0, desc: '名前の前に、今日の日付をつける。' },
+  { id: 'terminal', name: 'ターミナル', ic: 'term', c: '#98989d', def: 0, desc: 'そのフォルダで、ターミナルをひらく。' },
+  { id: 'ocr', name: '文字をコピー', ic: 'ocr', c: '#ffd60a', def: 0, desc: '画像の中の文字を読みとって、そのままコピー。' },
+  { id: 'airdrop', name: 'AirDrop', ic: 'air', c: '#0a84ff', def: 0, mac: 1, desc: 'そのまま AirDrop で送る。' },
+  { id: 'share', name: '共有', ic: 'share', c: '#5e5ce6', def: 0, mac: 1, desc: 'メッセージやメールで送る、いつもの共有メニュー。' },
+  { id: 'shortcut', name: 'Macのショートカット', ic: 'layers', c: '#ff375f', def: 0, mac: 1, desc: '「ショートカット」アプリで作ったものに、ファイルを渡して動かす。' },
+  { id: 'trash', name: 'ゴミ箱へ', ic: 'trash', c: '#ff453a', def: 1, desc: 'そのままゴミ箱に入れる。' }
+];
+const PICK = ['zip', 'unzip', 'imgSmall', 'videoSmall', 'toJpg', 'copyPath', 'copy', 'trash'].map(id => TOOLS.find(t => t.id === id));
+const APPS = [
+  { id: 'calc', name: '計算機', ic: 'calc', bg: 'linear-gradient(#5a5a5f,#2c2c30)', fg: '#ff9f0a' },
+  { id: 'note', name: 'メモ', ic: 'note', bg: 'linear-gradient(#fff,#e9e9ee)', fg: '#d9a400' },
+  { id: 'term', name: 'ターミナル', ic: 'term', bg: 'linear-gradient(#3a3a3e,#111)', fg: '#e5e5ea' },
+  { id: 'gear', name: 'システム設定', ic: 'gear', bg: 'linear-gradient(#a1a1a6,#636366)', fg: '#fff' }
+];
+
+// ---- ファイルのアイコン（64x64） ----
+const page = (fold = '#c9cbd1') => '<path d="M14 4h26l12 12v42a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" fill="#f2f2f4"/><path d="M40 4v9a3 3 0 0 0 3 3h9z" fill="' + fold + '"/>';
+const FILE = {
+  folder: '<path d="M6 16a4 4 0 0 1 4-4h14l5 5h25a4 4 0 0 1 4 4v29a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="#1e88f7"/><path d="M6 23a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4v27a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="#4fb2ff"/><path d="M10 21h44" stroke="#8fd0ff" stroke-width="1.5" stroke-linecap="round"/>',
+  image: '<rect x="5" y="12" width="54" height="42" rx="4" fill="#fff"/><rect x="8" y="15" width="48" height="36" rx="2" fill="#64d2ff"/><circle cx="44" cy="24" r="5" fill="#ffd60a"/><path d="M8 51V42l12-12 12 12 6-6 18 15z" fill="#30d158"/><path d="M8 51l14-10 10 10z" fill="#248a3d"/>',
+  video: '<rect x="5" y="12" width="54" height="42" rx="4" fill="#fff"/><rect x="8" y="15" width="48" height="36" rx="2" fill="#ff6b3d"/><path d="M8 40c10-6 18 2 28-2s14-6 20-2v15H8z" fill="#7a2d5a"/><circle cx="32" cy="33" r="9" fill="rgba(0,0,0,.35)"/><path d="m29.5 28.5 7 4.5-7 4.5z" fill="#fff"/>',
+  pdf: page() + '<rect x="15" y="38" width="24" height="12" rx="2.5" fill="#ff453a"/><text x="27" y="47.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff" font-family="-apple-system,Arial,sans-serif">PDF</text><path d="M18 24h24M18 30h24" stroke="#c7c7cc" stroke-width="2.5" stroke-linecap="round"/>',
+  zip: page() + '<path d="M30 8h4M32 12h4M30 16h4M32 20h4M30 24h4M32 28h4" stroke="#8e8e93" stroke-width="2.5" stroke-linecap="round"/><rect x="28.5" y="32" width="9" height="12" rx="2.5" fill="#8e8e93"/><rect x="31" y="35" width="4" height="4" rx="1" fill="#f2f2f4"/>',
+  text: page() + '<path d="M18 26h26M18 32h26M18 38h20M18 44h24" stroke="#b5b7bd" stroke-width="2.5" stroke-linecap="round"/>',
+  audio: page() + '<circle cx="30" cy="38" r="12" fill="#bf5af2"/><path d="M33 31v10.5a2.5 2.5 0 1 1-2-2.45V31h5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+};
+const fileIcon = k => `<svg viewBox="0 0 64 64" aria-hidden="true">${FILE[k]}</svg>`;
+
+// =====================================================
+// 1. ヒーロー：3Dのロゴ
+// =====================================================
+const hero = $('#top');
+let gl = null;
+function startGL() {
+  if (!window.THREE) { document.body.classList.add('nogl'); return null; }
+  const cv = $('#gl');
+  let rd;
+  try { rd = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); }
+  catch (e) { document.body.classList.add('nogl'); return null; }
+  rd.setPixelRatio(Math.min(devicePixelRatio, 2));
+  rd.outputEncoding = THREE.sRGBEncoding;
+  rd.toneMapping = THREE.ACESFilmicToneMapping;
+  rd.toneMappingExposure = 1.05;
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(35, 1, .1, 100);
+
+  // うつりこみ用の光の部屋
+  const room = new THREE.Scene();
+  room.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ color: 0x0c0c0f, side: THREE.BackSide })));
+  const lamp = (r, g, b, x, y, z, w, h) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+    m.material.color.setRGB(r, g, b); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m);
+  };
+  lamp(5, 5, 5, 0, 10, 3, 16, 3);
+  lamp(3, 3, 3.2, -10, 2, 6, 2.5, 12);
+  lamp(2.2, 2.4, 3, 10, 1, 5, 2.5, 10);
+  lamp(3, .5, 1, -6, -7, 5, 8, 2);
+  lamp(.5, 2, 3, 7, -6, 5, 8, 2);
+  const pm = new THREE.PMREMGenerator(rd);
+  scene.environment = pm.fromScene(room, .04).texture;
+  scene.add(new THREE.AmbientLight(0xffffff, .15));
+  const key = new THREE.DirectionalLight(0xffffff, .9); key.position.set(-3, 5, 6); scene.add(key);
+  const pink = new THREE.PointLight(0xff375f, 2.2, 14); pink.position.set(-4, -2.5, 3); scene.add(pink);
+  const blue = new THREE.PointLight(0x64d2ff, 2, 14); blue.position.set(4.5, 1, 3); scene.add(blue);
+
+  // ロゴ（アーチと点）
+  const white = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .2, metalness: 0, clearcoat: 1, clearcoatRoughness: .05 });
+  const logo = new THREE.Group(); scene.add(logo);
+  const inner = new THREE.Group(); inner.position.y = -.7; logo.add(inner);
+  const R = 1.6, T = .32;
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(R, T, 48, 200, 140 * D), white);
+  arch.rotation.z = 20 * D; inner.add(arch);
+  for (const a of [20, 160]) {
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(T, 48, 32), white);
+    cap.position.set(Math.cos(a * D) * R, Math.sin(a * D) * R, 0); inner.add(cap);
+  }
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(.445, 64, 48), white); inner.add(dot);
+
+  // ツールの玉
+  const balls = PICK.map((t, i) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(.23, 40, 28), new THREE.MeshPhysicalMaterial({ color: t.c, roughness: .22, clearcoat: 1, clearcoatRoughness: .08 }));
+    m.userData.a = (160 - i * 20) * D; m.scale.setScalar(.001); inner.add(m); return m;
+  });
+
+  // ただよう書類
+  const w = .5, h = .64, f = .16, r = .05;
+  const sh = new THREE.Shape();
+  sh.moveTo(-w / 2 + r, -h / 2); sh.lineTo(w / 2 - r, -h / 2); sh.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+  sh.lineTo(w / 2, h / 2 - f); sh.lineTo(w / 2 - f, h / 2); sh.lineTo(-w / 2 + r, h / 2);
+  sh.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); sh.lineTo(-w / 2, -h / 2 + r); sh.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: .02, bevelEnabled: true, bevelThickness: .012, bevelSize: .012, bevelSegments: 2, curveSegments: 6 });
+  geo.center();
+  const mats = [0xffffff, 0xffffff, 0xffffff, 0xe9e9ee, 0xff9f0a, 0x5ac8fa, 0x30d158, 0xff6482, 0xbf5af2, 0x5e5ce6].map(c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .35, clearcoat: .6 }));
+  let seed = 7;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const files = [];
+  for (let i = 0; i < 54; i++) {
+    const m = new THREE.Mesh(geo, mats[i % mats.length]);
+    const th = rnd() * Math.PI * 2, ph = Math.acos(2 * rnd() - 1), d = 3.6 + rnd() * 5;
+    const home = new THREE.Vector3(Math.sin(ph) * Math.cos(th) * d * 1.5, Math.cos(ph) * d * .75, Math.sin(ph) * Math.sin(th) * d * .6 - 3);
+    if (Math.abs(home.x) < 2.6 && home.y < -.8) home.x += (home.x < 0 ? -2.6 : 2.6);
+    m.userData = { home, oa: rnd() * Math.PI * 2, or: 2.5 + rnd() * 1.3, oy: (rnd() - .5) * .9, sp: .5 + rnd(), rx: rnd() * 2 - 1, ry: rnd() * 2 - 1, k: rnd() * 10 };
+    m.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6);
+    scene.add(m); files.push(m);
+  }
+
+  const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+  addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; }, { passive: true });
+
+  function size() {
+    const W = cv.clientWidth, H = cv.clientHeight;
+    rd.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix();
+  }
+  size(); addEventListener('resize', size);
+
+  const dotPos = new THREE.Vector3();
+  const tmp = new THREE.Vector3();
+  let last = performance.now();
+  function draw(p, now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const t = calm ? 0 : now / 1000;
+    mouse.sx += (mouse.x - mouse.sx) * .05; mouse.sy += (mouse.y - mouse.sy) * .05;
+    const turn = ease(seg(p, 0, .5));
+    logo.rotation.x = mix(.5, 0, turn) + mouse.sy * .25 + Math.sin(t * .7) * .04;
+    logo.rotation.y = mix(-.6, 0, turn) + mouse.sx * .35 + Math.sin(t * .5) * .05;
+    logo.position.y = mix(.75, .55, ease(seg(p, 0, .45))) + Math.sin(t * 1.1) * .05;
+    const base = cam.aspect < .8 ? 18 : 9.5;
+    cam.position.set(mouse.sx * .4, -mouse.sy * .3, base - .8 * ease(seg(p, .35, .8)));
+    cam.lookAt(0, 0, 0);
+
+    const a = ease(seg(p, .1, .42)), b = ease(seg(p, .42, .6));
+    dot.getWorldPosition(dotPos);
+    const gulp = Math.sin(Math.PI * seg(p, .45, .66));
+    dot.scale.setScalar(1 + gulp * .28);
+    files.forEach((m, i) => {
+      const u = m.userData;
+      const ang = u.oa + t * .25 * u.sp + p * 5;
+      tmp.set(Math.cos(ang) * u.or, u.oy + Math.sin(ang) * u.or * .22, Math.sin(ang) * u.or * .6);
+      m.position.copy(u.home).lerp(tmp, a);
+      m.position.y += Math.sin(t * .8 + u.k) * .12 * (1 - a);
+      m.position.lerp(dotPos, b);
+      const s = Math.max(.001, 1 - b);
+      m.scale.setScalar(s);
+      m.visible = s > .01;
+      m.rotation.x += u.rx * dt * .5; m.rotation.y += u.ry * dt * .5;
+    });
+    const k = seg(p, .55, .8);
+    balls.forEach((m, i) => {
+      const q = clamp(k * 1.6 - i * .075);
+      const e = q > 0 ? back(q) : 0;
+      const tx = Math.cos(m.userData.a) * R, ty = Math.sin(m.userData.a) * R;
+      m.position.set(tx * e, ty * e, .34 * clamp(e));
+      m.scale.setScalar(Math.max(.001, clamp(q * 2)));
+    });
+    rd.render(scene, cam);
+  }
+  return { draw };
+}
+try { gl = startGL(); } catch (e) { document.body.classList.add('nogl'); }
+
+// =====================================================
+// 2. 使い方：スクロールで動くデモ
+// =====================================================
+const scr = $('#scr'), mac = $('#mac');
+function fit() { scr.style.transform = `scale(${mac.clientWidth / 960})`; }
+new ResizeObserver(fit).observe(mac);
+
+const SIDE = [['よく使う項目'], ['AirDrop', '<circle cx="12" cy="12" r="3"/><path d="M6.3 17.7a8 8 0 1 1 11.4 0"/>'], ['最近の項目', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'], ['アプリケーション', '<path d="M5 19 12 4l7 15M8 13h8"/>'], ['デスクトップ', '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6"/>'], ['書類', '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>'], ['ダウンロード', '<circle cx="12" cy="12" r="9"/><path d="M12 7v9m-4-4 4 4 4-4"/>', 1], ['場所'], ['iCloud Drive', '<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9z"/>']];
+$('#side').innerHTML = SIDE.map(s => s[1] ? `<div class="${s[2] ? 'sel' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s[1]}</svg>${s[0]}</div>` : `<small>${s[0]}</small>`).join('');
+
+const cx = c => 240 + 24 + 56 + c * 112, cy = r => 92 + 24 + 48 + r * 120;
+const CELLS = [['夏休み.mov', 'video', 0, 0], ['スクショ.png', 'image', 1, 0], ['レポート.pdf', 'pdf', 2, 0], ['素材.zip', 'zip', 3, 0], ['メモ.txt', 'text', 4, 0], ['BGM.m4a', 'audio', 0, 1], ['旅行の写真', 'folder', 1, 1]];
+$('#cells').innerHTML = CELLS.map(c => `<div class="cell" style="left:${cx(c[2])}px;top:${cy(c[3])}px">${fileIcon(c[1])}<span${c[0] === '旅行の写真' ? ' id="tname"' : ''}>${c[0]}</span></div>`).join('')
+  + `<div class="cell" id="newzip" style="left:${cx(2)}px;top:${cy(1)}px">${fileIcon('zip')}<span>旅行の写真.zip</span></div>`;
+
+const FX = cx(1), FY = cy(1) - 6; // フォルダのアイコンのまん中
+const RAD = 116;
+const ang = PICK.map((t, i) => -90 + (i - 3.5) * 30);
+const spot = (deg, r) => [Math.cos(deg * D) * r, Math.sin(deg * D) * r];
+const arcPath = (a1, a2, r) => { const [x1, y1] = spot(a1, r), [x2, y2] = spot(a2, r); return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
+const S = 200;
+$('#demo').innerHTML =
+  `<div class="glow soft" id="g1" style="left:${FX - 46}px;top:${FY - 46}px;width:92px;height:92px"></div><div class="glow" id="g2" style="left:${FX - 42}px;top:${FY - 42}px;width:84px;height:84px"></div>`
+  + `<svg class="band" id="dband" width="${S * 2}" height="${S * 2}" viewBox="${-S} ${-S} ${S * 2} ${S * 2}" style="left:${FX - S}px;top:${FY - S}px"><path d="${arcPath(ang[0], ang[7], RAD)}" pathLength="100" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="68" stroke-linecap="round"/><path d="${arcPath(ang[0], ang[7], RAD)}" pathLength="100" fill="none" stroke="rgba(48,48,52,.96)" stroke-width="66" stroke-linecap="round"/></svg>`
+  + `<div id="dbubs" style="position:absolute;left:${FX}px;top:${FY}px">${PICK.map((t, i) => `<div class="bub" style="--c:${t.c}">${svg(t.ic, 2.2)}<em>${i + 1}</em></div>`).join('')}</div>`
+  + `<div class="tag" id="dtag" style="left:${FX}px;top:${FY + 76}px">旅行の写真</div>`;
+const g1 = $('#g1'), g2 = $('#g2'), dband = $('#dband'), bandPaths = dband.querySelectorAll('path'), bubs = [...$('#dbubs').children], dtag = $('#dtag');
+const keys = $('#keys'), cur = $('#cur'), dtoast = $('#dtoast'), newzip = $('#newzip'), tname = $('#tname');
+dtoast.innerHTML = svg('ok', 2.2) + '旅行の写真.zip を作りました';
+const stepEls = [...document.querySelectorAll('#steps li')];
+const how = $('#how');
+
+function demo(p) {
+  // 1 合わせる
+  const m1 = ease(seg(p, .02, .13));
+  const toZip = ease(seg(p, .42, .56));
+  let x = mix(mix(820, FX + 4, m1), FX + spot(ang[0], RAD)[0] + 4, toZip);
+  let y = mix(mix(560, FY + 4, m1), FY + spot(ang[0], RAD)[1] + 4, toZip);
+  const click = Math.sin(Math.PI * seg(p, .6, .64));
+  const leave = ease(seg(p, .78, .95));
+  x = mix(x, 760, leave); y = mix(y, 470, leave);
+  cur.style.transform = `translate3d(${x}px,${y}px,0) scale(${1 - click * .18})`;
+  // 2 押す
+  const kIn = seg(p, .1, .14) * (1 - seg(p, .3, .35));
+  keys.style.opacity = kIn;
+  keys.style.transform = `translateX(-50%) translateY(${(1 - kIn) * 14}px)`;
+  keys.classList.toggle('down', p > .16 && p < .3);
+  // パレット
+  const close = seg(p, .62, .68);
+  const glow = seg(p, .19, .25) * (1 - close);
+  g1.style.opacity = glow * .9; g2.style.opacity = glow;
+  const grow = ease(seg(p, .2, .34)) * (1 - ease(close));
+  bandPaths.forEach(el => { el.style.strokeDasharray = `${grow * 100} 200`; el.style.strokeDashoffset = `${-(50 - grow * 50)}`; });
+  dband.style.opacity = grow > .002 ? 1 : 0;
+  const open = seg(p, .22, .4);
+  bubs.forEach((b, i) => {
+    const q = clamp(open * 1.7 - i * .09) * (1 - close);
+    const e = q > 0 ? back(q) : 0;
+    const [bx, by] = spot(ang[i], RAD * e);
+    b.style.transform = `translate(${bx}px,${by}px) scale(${(.2 + .8 * clamp(e)) * (i === 0 && p > .55 && p < .64 ? 1.16 : 1)})`;
+    b.style.opacity = clamp(q * 3);
+    b.classList.toggle('over', i === 0 && p > .55 && p < .66);
+  });
+  dtag.style.opacity = clamp(seg(p, .26, .3) * (1 - close));
+  dtag.textContent = p > .55 ? 'ZIPにする' : '旅行の写真';
+  tname.style.opacity = 1 - clamp(seg(p, .22, .26) * (1 - close));
+  // 4 できあがり
+  const born = seg(p, .68, .76);
+  newzip.style.opacity = born;
+  newzip.style.transform = `translate(-50%,-38px) scale(${.5 + .5 * back(born)})`;
+  const tIn = seg(p, .71, .77);
+  dtoast.style.opacity = tIn;
+  dtoast.style.transform = `translate(-50%,${(1 - tIn) * 14}px)`;
+  const step = p < .15 ? 0 : p < .41 ? 1 : p < .66 ? 2 : 3;
+  stepEls.forEach((li, i) => li.classList.toggle('on', i === step));
+}
+
+// =====================================================
+// 3. 文字がひかる
+// =====================================================
+const say = $('#say');
+const parts = say.textContent.split(/(?<=[、。])/);
+say.innerHTML = parts.map(s => `<span class="${/ショートカットひとつに/.test(s) ? 'hk' : ''}">${s}</span>`).join('');
+const sayEls = [...say.children];
+function light(p) {
+  const n = sayEls.length;
+  sayEls.forEach((el, i) => {
+    const on = p * (n + 1.5) > i + .6;
+    el.classList.toggle('lit', on);
+    el.classList.toggle('hot', on && el.classList.contains('hk'));
+  });
+}
+
+// ---- スクロールのループ ----
+const prog = el => { const r = el.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
+const vis = el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+const t1 = $('.t1'), t2 = $('.t2'), cue = $('.cue'), why = $('#why');
+let hp = 0;
+function loop(now) {
+  if (vis(hero)) {
+    const target = prog(hero);
+    hp += (target - hp) * (calm ? 1 : .12);
+    const fade = seg(hp, .04, .2);
+    t1.style.opacity = 1 - fade;
+    t1.style.transform = `translateY(${-fade * 60}px) scale(${1 - fade * .06})`;
+    const t2in = seg(hp, .62, .72) * (1 - seg(hp, .9, .98));
+    t2.style.opacity = t2in;
+    t2.style.transform = `translateY(${(1 - seg(hp, .62, .72)) * 30}px)`;
+    cue.style.opacity = 1 - seg(hp, 0, .05);
+    $('#gl').style.opacity = 1 - seg(hp, .9, 1);
+    if (gl) gl.draw(hp, now);
+  }
+  if (vis(how)) demo(prog(how));
+  if (vis(why)) light(prog(why));
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ---- ふわっと出てくる ----
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+// =====================================================
+// 4. ツール一覧
+// =====================================================
+$('#toolgrid').innerHTML = TOOLS.map(t => `<div class="tool rv" style="--c:${t.c}"><div class="ic">${svg(t.ic, 2)}</div>${t.def ? '<span class="def">最初から</span>' : ''}${t.mac ? '<span class="def only">Mac だけ</span>' : ''}<h3>${t.name}</h3><p>${t.desc}</p></div>`).join('');
+document.querySelectorAll('#toolgrid .tool').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
+
+// =====================================================
+// 5. さわってみる
+// =====================================================
+const pg = $('#pg'), desk = $('#desk'), ptoast = $('#ptoast');
+const START = [
+  { name: '旅行の写真', kind: 'folder', x: 30, y: 52, mb: 820 },
+  { name: 'スクショ.png', kind: 'image', x: 9, y: 16, mb: 4.8 },
+  { name: '夏休み.mov', kind: 'video', x: 92, y: 48, mb: 1240 },
+  { name: 'レポート.pdf', kind: 'pdf', x: 58, y: 30, mb: 2.1 },
+  { name: '素材.zip', kind: 'zip', x: 70, y: 74, mb: 36 },
+  { name: 'メモ.txt', kind: 'text', x: 12, y: 84, mb: .01 }
+];
+let files = [], nextId = 1, style = 'arc', pal = null, hoverFile = null, ptr = { x: 0, y: 0 };
+const reset = () => { files = START.map(f => ({ ...f, id: nextId++ })); drawDesk(); closePal(true); };
+function drawDesk(bornId) {
+  desk.innerHTML = files.map(f => `<button type="button" class="pf${f.id === bornId ? ' born' : ''}" data-id="${f.id}" style="left:${f.x}%;top:${f.y}%">${fileIcon(f.kind)}<span>${f.name}</span></button>`).join('');
+}
+function toast(msg, ok = true) {
+  ptoast.innerHTML = svg(ok ? 'ok' : 'ng', 2.2) + '<span></span>';
+  ptoast.lastChild.textContent = msg;
+  ptoast.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => ptoast.classList.remove('on'), 2400);
+}
+const mb = n => n >= 1000 ? (n / 1000).toFixed(1) + ' GB' : n < .1 ? Math.round(n * 1000) + ' KB' : n.toFixed(1) + ' MB';
+const split = n => { const i = n.lastIndexOf('.'); return i > 0 ? [n.slice(0, i), n.slice(i + 1)] : [n, '']; };
+function freeSpot(f) {
+  const tries = [[13, 0], [0, 24], [-13, 0], [0, -24], [13, 24], [-13, 24], [13, -24], [-13, -24], [26, 0], [-26, 0]];
+  for (const [dx, dy] of tries) {
+    const x = f.x + dx, y = f.y + dy;
+    if (x < 7 || x > 93 || y < 12 || y > 86) continue;
+    if (files.every(o => Math.abs(o.x - x) > 9 || Math.abs(o.y - y) > 18)) return { x, y };
+  }
+  return { x: 15 + Math.random() * 70, y: 20 + Math.random() * 60 };
+}
+function addNear(f, name, kind, size) {
+  const n = { name, kind, mb: size, id: nextId++, ...freeSpot(f) };
+  files.push(n); drawDesk(n.id);
+}
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function run(t, f) {
+  const [base, ext] = split(f.name);
+  const isImg = f.kind === 'image', isVid = f.kind === 'video';
+  switch (t.id) {
+    case 'zip': addNear(f, f.name + '.zip', 'zip', f.mb * .7); return toast(`${f.name}.zip を作りました`);
+    case 'unzip': if (f.kind !== 'zip') return toast('ZIPファイルを選んでください', false); addNear(f, base, 'folder', f.mb * 1.3); return toast('解凍しました');
+    case 'imgSmall': if (!isImg) return toast('画像を選んでください', false); addNear(f, base + '-small.jpg', 'image', f.mb * .16); return toast(`${mb(f.mb)} → ${mb(f.mb * .16)} にしました`);
+    case 'videoSmall': if (!isVid) return toast('動画（mp4 / mov）を選んでください', false); addNear(f, base + '-small.mp4', 'video', f.mb * .22); return toast(`${mb(f.mb)} → ${mb(f.mb * .22)} にしました`);
+    case 'toJpg': if (!isImg) return toast('画像を選んでください', false); addNear(f, base + '.jpg', 'image', f.mb * .4); return toast('JPGに変換しました');
+    case 'copyPath': return toast('パスをコピーしました');
+    case 'copy': addNear(f, base + ' のコピー' + (ext ? '.' + ext : ''), f.kind, f.mb); return toast('複製しました');
+    case 'trash': files = files.filter(o => o !== f); drawDesk(); return toast('ゴミ箱に入れました');
+  }
+}
+
+function openPal(x, y, f) {
+  closePal(true);
+  const W = pg.clientWidth, H = pg.clientHeight;
+  const list = f ? PICK : APPS;
+  const r = W < 520 ? 104 : 116;
+  const room = 34;
+  let dir = -90, angs = [];
+  const make = d => style === 'arc' ? list.map((t, i) => d + (i - (list.length - 1) / 2) * Math.min(30, 62 / r / D)) : list.map((t, i) => d + 360 / list.length * i);
+  for (const d of [-90, -60, -120, -30, -150, 0, 180, 30, 150, 60, 120, 90]) {
+    const a = make(d);
+    if (a.every(v => { const [dx, dy] = spot(v, r); return x + dx > room && x + dx < W - room && y + dy > room && y + dy < H - room; })) { dir = d; angs = a; break; }
+  }
+  if (!angs.length) angs = make(dir);
+  const el = document.createElement('div');
+  el.className = 'pal' + (style === 'ring' ? ' ring' : '');
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  let h = '';
+  if (style === 'arc') h += `<svg class="band" width="${S * 2}" height="${S * 2}" viewBox="${-S} ${-S} ${S * 2} ${S * 2}" style="left:${-S}px;top:${-S}px"><path d="${arcPath(angs[0], angs[angs.length - 1], r)}" pathLength="100" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="68" stroke-linecap="round" style="stroke-dasharray:0 200;stroke-dashoffset:-50"/><path d="${arcPath(angs[0], angs[angs.length - 1], r)}" pathLength="100" fill="none" stroke="rgba(46,46,50,.95)" stroke-width="66" stroke-linecap="round" style="stroke-dasharray:0 200;stroke-dashoffset:-50"/></svg>`;
+  else h += `<div class="rline" style="width:${r * 2}px;height:${r * 2}px"></div>`;
+  h += f ? `<div class="glow soft" style="left:-44px;top:-44px;width:88px;height:88px"></div><div class="glow" style="left:-40px;top:-40px;width:80px;height:80px"></div>` : '<div class="pdot"></div>';
+  h += list.map((t, i) => {
+    const [dx, dy] = spot(angs[i], r);
+    const inside = f ? svg(t.ic, 2.2) : `<span class="app" style="display:grid;place-items:center;border-radius:9px;background:${t.bg};color:${t.fg}">${svg(t.ic, 2.2).replace('<svg ', '<svg style="width:22px;height:22px" ')}</span>`;
+    return `<button type="button" class="bub" data-i="${i}" aria-label="${i + 1} ${t.name}" style="--c:${t.c || '#fff'};--t:translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px);transition-delay:${i * 25}ms">${inside}<em>${i + 1}</em></button>`;
+  }).join('');
+  let [tx, ty] = spot(dir + 180, (f ? 55 : 14) + (style === 'arc' ? 26 : 22));
+  tx = clamp(x + tx, 60, W - 60) - x; ty = clamp(y + ty, 20, H - 20) - y;
+  h += `<div class="tag" style="left:${tx}px;top:${ty}px"></div>`;
+  el.innerHTML = h;
+  pg.appendChild(el);
+  const tag = el.querySelector('.tag'), title = f ? f.name : 'アプリ';
+  tag.textContent = title;
+  pal = { el, list, f, title };
+  const bubEls = [...el.querySelectorAll('.bub')];
+  bubEls.forEach((b, i) => {
+    b.addEventListener('pointerenter', () => { bubEls.forEach(o => o.classList.remove('over')); b.classList.add('over'); tag.textContent = list[i].name; });
+    b.addEventListener('pointerleave', () => { b.classList.remove('over'); tag.textContent = title; });
+    b.addEventListener('click', e => { e.stopPropagation(); pick(i); });
+  });
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    el.classList.add('on');
+    bubEls.forEach(b => b.style.transform = 'var(--t) scale(1)');
+    el.querySelectorAll('.band path').forEach(p => { p.style.strokeDasharray = '100 200'; p.style.strokeDashoffset = '0'; });
+  }));
+}
+function closePal(now) {
+  if (!pal) return;
+  const el = pal.el; pal = null;
+  desk.querySelectorAll('.act').forEach(o => o.classList.remove('act'));
+  if (now) { el.remove(); return; }
+  el.classList.remove('on');
+  el.querySelectorAll('.bub').forEach((b, i, all) => { b.style.transitionDelay = (all.length - 1 - i) * 15 + 'ms'; b.style.transform = 'translate(0,0) scale(.2)'; b.style.opacity = 0; });
+  el.querySelectorAll('.band path').forEach(p => { p.style.strokeDasharray = '0 200'; p.style.strokeDashoffset = '-50'; });
+  setTimeout(() => el.remove(), 380);
+}
+function pick(i) {
+  if (!pal || !pal.list[i]) return;
+  const { list, f } = pal;
+  closePal();
+  if (f) run(list[i], f); else toast(`${list[i].name} をひらきました`);
+}
+function openAtFile(btn) {
+  const f = files.find(o => o.id === +btn.dataset.id);
+  desk.querySelectorAll('.act').forEach(o => o.classList.remove('act'));
+  const pr = pg.getBoundingClientRect(), ir = btn.querySelector('svg').getBoundingClientRect();
+  openPal(ir.left + ir.width / 2 - pr.left, ir.top + ir.height / 2 - pr.top, f);
+  btn.classList.add('act');
+}
+pg.addEventListener('click', e => {
+  if (e.target.closest('.pal')) return;
+  if (pal) { closePal(); return; }
+  const btn = e.target.closest('.pf');
+  if (btn) return openAtFile(btn);
+  const pr = pg.getBoundingClientRect();
+  openPal(e.clientX - pr.left, e.clientY - pr.top, null);
+});
+pg.addEventListener('pointermove', e => {
+  const pr = pg.getBoundingClientRect();
+  ptr = { x: e.clientX - pr.left, y: e.clientY - pr.top };
+  hoverFile = e.target.closest('.pf');
+});
+pg.addEventListener('pointerleave', () => { hoverFile = null; });
+pg.addEventListener('keydown', e => {
+  if (e.code === 'KeyQ' && e.altKey) {
+    e.preventDefault();
+    if (hoverFile) openAtFile(hoverFile); else openPal(ptr.x || pg.clientWidth / 2, ptr.y || pg.clientHeight / 2, null);
+    return;
+  }
+  if (e.key === 'Escape' && pal) { e.preventDefault(); closePal(); return; }
+  const n = +e.key;
+  if (pal && n >= 1 && n <= 8) { e.preventDefault(); pick(n - 1); return; }
+  if ((e.key === 'Enter' || e.key === ' ') && document.activeElement.classList.contains('pf')) { e.preventDefault(); openAtFile(document.activeElement); }
+});
+pg.addEventListener('pointerenter', () => { if (!pg.contains(document.activeElement)) pg.focus({ preventScroll: true }); });
+const setStyle = s => { style = s; $('#sArc').setAttribute('aria-pressed', s === 'arc'); $('#sRing').setAttribute('aria-pressed', s === 'ring'); closePal(true); };
+$('#sArc').addEventListener('click', () => setStyle('arc'));
+$('#sRing').addEventListener('click', () => setStyle('ring'));
+$('#reset').addEventListener('click', reset);
+reset();
+// さいしょに一度だけ、フォルダでひらいて見せる
+const show = new IntersectionObserver(es => {
+  if (es[0].isIntersecting) {
+    show.disconnect();
+    setTimeout(() => { const b = desk.querySelector('.pf'); if (b && !pal) openAtFile(b); }, 500);
+  }
+}, { threshold: .6 });
+show.observe(pg);
+
+// =====================================================
+// 6. 小さな絵
+// =====================================================
+{
+  const m = $('#multi');
+  m.innerHTML = `<rect x="108" y="38" width="84" height="84" rx="16" fill="none" stroke="#64d2ff" stroke-opacity=".5" stroke-width="10" style="filter:blur(6px)"/>`
+    + [[-70, 'image'], [0, 'image'], [70, 'image']].map(([dx, k], i) => `<g transform="translate(${118 + dx},${46})" opacity="${i === 1 ? 1 : .9}"><svg width="64" height="64">${FILE[k]}</svg><rect x="-4" y="-4" width="72" height="72" rx="12" fill="rgba(10,132,255,.18)" stroke="#0a84ff" stroke-width="1.5"/></g>`).join('')
+    + `<rect x="106" y="36" width="88" height="88" rx="17" fill="none" stroke="url(#rbw)" stroke-width="3"/><defs><linearGradient id="rbw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff375f"/><stop offset=".25" stop-color="#ff9f0a"/><stop offset=".5" stop-color="#ffd60a"/><stop offset=".75" stop-color="#30d158"/><stop offset="1" stop-color="#64d2ff"/></linearGradient></defs>`
+    + `<rect x="180" y="26" width="26" height="20" rx="10" fill="#0a84ff"/><text x="193" y="40.5" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="-apple-system,sans-serif">3</text>`
+    + `<text x="150" y="156" text-anchor="middle" font-size="13" fill="#86868b" font-family="-apple-system,'Hiragino Sans',sans-serif">3個まとめて「画像を軽く」</text>`;
+  const L = $('#launchpic');
+  const la = APPS.map((t, i) => -90 + (i - 1.5) * 30);
+  L.innerHTML = `<div style="position:relative;width:280px;height:170px"><svg width="280" height="170" viewBox="-140 -120 280 170" style="position:absolute;inset:0;overflow:visible"><path d="${arcPath(la[0], la[3], 100)}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="64" stroke-linecap="round"/><path d="${arcPath(la[0], la[3], 100)}" fill="none" stroke="#2c2c30" stroke-width="62" stroke-linecap="round"/><circle r="12" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/><circle r="3.5" fill="#fff"/></svg>`
+    + APPS.map((t, i) => { const [x, y] = spot(la[i], 100); return `<span style="position:absolute;left:${140 + x - 19}px;top:${120 + y - 19}px;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:${t.bg};color:${t.fg};box-shadow:0 2px 6px rgba(0,0,0,.4)">${svg(t.ic, 2.2).replace('<svg ', '<svg style="width:22px;height:22px" ')}</span>`; }).join('') + '</div>';
+  const E = $('#edge');
+  const ea = [0, 1, 2, 3, 4].map(i => (i - 2) * 30);
+  E.innerHTML = `<rect x="1" y="1" width="198" height="158" rx="14" fill="none" stroke="rgba(255,255,255,.16)" stroke-dasharray="5 6"/><text x="188" y="150" text-anchor="end" font-size="11" fill="#86868b" font-family="-apple-system,'Hiragino Sans',sans-serif">画面の左はし</text>`
+    + `<g transform="translate(34,78)"><path d="${arcPath(ea[0], ea[4], 62)}" fill="none" stroke="#2c2c30" stroke-width="40" stroke-linecap="round"/>`
+    + ea.map((a, i) => { const [x, y] = spot(a, 62); return `<circle cx="${x}" cy="${y}" r="9" fill="${PICK[i].c}"/>`; }).join('')
+    + `<rect x="-17" y="-17" width="34" height="34" rx="8" fill="none" stroke="url(#rbw)" stroke-width="2.5"/></g>`;
+}
+
+// ---- ダウンロード：見ている人のパソコンに合わせる ----
+{
+  const MAC = $('#dlMac').href, WIN = $('#dlWin').href;
+  const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.userAgent;
+  const isWin = /win/i.test(plat) && !/darwin|mac/i.test(plat);
+  (isWin ? $('#dlWin') : $('#dlMac')).classList.add('main');
+  if (isWin) {
+    $('#dlWhere').textContent = 'あなたの PC に。';
+    $('#dlLead').innerHTML = 'ダウンロードして、ひらいて、<span class="nb"><kbd>Alt</kbd> <kbd>Q</kbd>。それだけ。</span>';
+  }
+  // どっちのOSか選ぶ画面（わかったほうを上に「おすすめ」で出す）
+  const mac = { href: MAC, name: 'Mac 用', sub: 'FilePop.dmg ・ macOS 13 以降', ic: $('#dlMac svg').outerHTML };
+  const win = { href: WIN, name: 'Windows 用', sub: 'FilePop-Setup.exe ・ Windows 10/11', ic: $('#dlWin svg').outerHTML };
+  const isMac = /mac/i.test(plat) && !/iphone|ipad/i.test(navigator.userAgent) && navigator.maxTouchPoints < 2;
+  const known = isWin || isMac;   // スマホやiPadのときは「この PC」と出さない
+  const list = isWin ? [win, mac] : [mac, win];
+  $('#pickOpts').innerHTML = list.map((o, i) => `<a class="opt${i === 0 && known ? ' main' : ''}" href="${o.href}">${o.ic}<div><b>${o.name}</b><span>${o.sub}</span></div>${i === 0 && known ? '<em>この PC</em>' : ''}</a>`).join('');
+  const pick = $('#pick');
+  let back = null;
+  const open = e => {
+    back = e.currentTarget;
+    pick.hidden = false;
+    requestAnimationFrame(() => pick.classList.add('on'));
+    pick.querySelector('.opt').focus();
+  };
+  const close = () => {
+    pick.classList.remove('on');
+    setTimeout(() => { pick.hidden = true; }, 250);
+    if (back) back.focus();
+  };
+  document.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', open));
+  $('#pickClose').addEventListener('click', close);
+  pick.addEventListener('click', e => { if (e.target === pick) close(); });
+  pick.querySelectorAll('.opt').forEach(a => a.addEventListener('click', () => setTimeout(close, 150)));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !pick.hidden) close(); });
+}
+
+// ---- コピー ----
+$('#copyBtn').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText($('#cmd').textContent); b.textContent = 'コピーしました'; }
+  catch (err) { getSelection().selectAllChildren($('#cmd')); b.textContent = '選んだので ⌘C で'; }
+  setTimeout(() => b.textContent = 'コピー', 2000);
+});
+
+// ---- 大きいアイコンをかたむける ----
+const big = $('#big'), dl = $('#download');
+dl.addEventListener('pointermove', e => {
+  if (calm) return;
+  const r = big.getBoundingClientRect();
+  const x = (e.clientX - r.left - r.width / 2) / innerWidth, y = (e.clientY - r.top - r.height / 2) / innerHeight;
+  big.firstElementChild.style.transform = `rotateY(${x * 30}deg) rotateX(${-y * 30}deg)`;
+});
+dl.addEventListener('pointerleave', () => { big.firstElementChild.style.transform = ''; });
+}
+</script>
+</body>
+</html>
