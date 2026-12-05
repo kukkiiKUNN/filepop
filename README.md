@@ -36,4 +36,4 @@ xattr -cr /Applications/Zenith.app
 
 ---
 
-© 2026 kukkiiKUNN ・ このリポジトリには配布用のファイルとサイトだけを置いています。
+© 2026 Cookie (kukkiiKUNN). All rights reserved. ・ ライセンス：[LICENSE.md](LICENSE.md) ・ このリポジトリには配布用のファイルとサイトだけを置いています。
